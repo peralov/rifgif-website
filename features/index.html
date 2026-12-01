@@ -1,0 +1,515 @@
+<!doctype html>
+<!-- Copyright 2026 Filip Peralov
+     SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0"
+		/>
+		<meta
+			name="description"
+			content="Try RifGif Studio’s Library, Layouts, Set Launcher, beat sync, tempo, Audio Analyser, and Effects presets."
+		/>
+		<meta
+			name="theme-color"
+			content="#0b0e0d"
+		/>
+		<link
+			rel="canonical"
+			href="https://rifgif.com/features/"
+		/>
+		<link
+			rel="icon"
+			type="image/svg+xml"
+			href="/_site/img/rifgif_logo_v2.svg"
+		/>
+		<link
+			rel="apple-touch-icon"
+			href="/_site/img/favicon_io/apple-touch-icon.png"
+		/>
+		<meta
+			property="og:type"
+			content="website"
+		/>
+		<meta
+			property="og:site_name"
+			content="RifGif"
+		/>
+		<meta
+			property="og:url"
+			content="https://rifgif.com/features/"
+		/>
+		<meta
+			property="og:title"
+			content="RifGif Features"
+		/>
+		<meta
+			property="og:description"
+			content="Try RifGif Studio’s Library, Layouts, Set Launcher, beat sync, tempo, Audio Analyser, and Effects presets."
+		/>
+		<meta
+			property="og:image"
+			content="https://rifgif.com/landing/share.png"
+		/>
+		<meta
+			property="og:image:width"
+			content="1200"
+		/>
+		<meta
+			property="og:image:height"
+			content="630"
+		/>
+		<meta
+			property="og:image:alt"
+			content="RifGif: make GIFs dance to the beat"
+		/>
+		<meta
+			name="twitter:card"
+			content="summary_large_image"
+		/>
+		<meta
+			name="twitter:title"
+			content="RifGif Features"
+		/>
+		<meta
+			name="twitter:description"
+			content="Try RifGif Studio’s Library, Layouts, Set Launcher, beat sync, tempo, Audio Analyser, and Effects presets."
+		/>
+		<meta
+			name="twitter:image"
+			content="https://rifgif.com/landing/share.png"
+		/>
+		<title>RifGif Features</title>
+		<link
+			rel="stylesheet"
+			href="/src/style.css"
+		/>
+		<link
+			rel="stylesheet"
+			href="/src/demos/page-advance.css"
+		/>
+		<link
+			rel="stylesheet"
+			href="/src/demos/feature-demos.css"
+		/>
+		<script
+			type="module"
+			src="/src/demos/feature-demos.ts"
+		></script>
+	</head>
+	<body>
+		<a
+			class="landing__skip-link"
+			href="#main"
+			>Skip to content</a
+		>
+		<header class="landing-header">
+			<div class="landing-header__inner landing__container">
+				<a
+					class="landing-header__brand"
+					href="/"
+					aria-label="RifGif home"
+					><img
+						src="/_site/img/rifgif_logo_v2.svg"
+						width="30"
+						height="30"
+						alt=""
+					/><span>rifgif<span class="landing-header__brand-period">.com</span></span></a
+				>
+				<nav
+					class="landing-header__nav"
+					aria-label="Main navigation"
+				>
+					<a href="/">Home</a>
+					<a
+						href="/features/"
+						aria-current="page"
+						>Features</a
+					>
+					<a href="/about/">About</a>
+				</nav>
+				<a
+					class="landing-header__studio"
+					href="%VITE_WEBSITE_STUDIO_URL%"
+					>Open Studio <span aria-hidden="true">↗</span></a
+				>
+			</div>
+		</header>
+		<main id="main">
+			<section
+				class="features-page landing-controls landing__container"
+				aria-labelledby="features-title"
+			>
+				<div class="landing-controls__intro">
+					<h1
+						id="features-title"
+						class="landing-page-title"
+					>
+						RifGif <em>Features</em>
+					</h1>
+				</div>
+				<section
+					class="landing-feature landing-feature--page-advance"
+					aria-labelledby="page-advance-heading"
+				>
+					<div class="landing-feature__copy">
+						<h2 id="page-advance-heading">Live Visuals</h2>
+						<p>
+							Switch between visuals using the quick launch pads. Click the controls below to see it in
+							action.
+						</p>
+						<div
+							id="live-visuals-launch-pads"
+							class="page-advance-demo"
+						></div>
+					</div>
+					<div
+						class="landing-feature__media feature-demo page-advance-demo"
+						data-feature-demo="page-advance"
+					>
+						<div class="page-advance-demo__surface">
+							<div class="page-advance-demo__image">
+								<img
+									src="/_site/media/gif-posters/glitch/glitchytransition.webp.webp"
+									width="356"
+									height="200"
+									loading="lazy"
+									decoding="async"
+									alt="Glitchy transition"
+								/>
+							</div>
+						</div>
+					</div>
+				</section>
+				<section
+					class="landing-feature"
+					aria-labelledby="feature-speed"
+				>
+					<div class="landing-feature__copy">
+						<h2 id="feature-speed">Playback Control</h2>
+						<p>
+							Use the tempo controls to tap in or set the tempo to a defined BPM. Change playback speed or
+							turn on auto page advance.
+						</p>
+					</div>
+					<div
+						class="landing-feature__media feature-demo"
+						data-feature-demo="speed"
+					>
+						<div class="feature-demo__speed-footer">
+							<div class="speed-demo__monitor">
+								<div class="speed-demo__image">
+									<img
+										src="/_site/media/gif-posters/3d/3dmechanic.webp.webp"
+										width="360"
+										height="360"
+										loading="lazy"
+										decoding="async"
+										alt="3D mechanic animation preview"
+									/>
+								</div>
+							</div>
+						</div>
+					</div>
+				</section>
+				<section
+					class="landing-feature"
+					aria-labelledby="feature-beat-sync"
+				>
+					<div class="landing-feature__copy">
+						<h2 id="feature-beat-sync">Beat Sync</h2>
+						<p>
+							Keep your GIF loops in time with the beat. Choose how many beats each loop takes so it
+							matches the rhythm of your Set.
+						</p>
+					</div>
+					<div
+						class="landing-feature__media feature-demo"
+						data-feature-demo="beat-sync"
+					>
+						<div class="feature-demo__panel feature-demo__beat-sync">
+							<img
+								class="feature-demo__sync-poster"
+								src="/_site/media/samples/posters/marsupilami-flow.webp"
+								width="640"
+								height="360"
+								loading="lazy"
+								decoding="async"
+								alt="Dancer in a courtyard"
+							/>
+							<div class="feature-demo__sync-controls">
+								<p class="feature-demo__subheading">Beat Sync · Auto</p>
+							</div>
+						</div>
+					</div>
+				</section>
+				<section
+					class="landing-feature"
+					aria-labelledby="feature-library"
+				>
+					<div class="landing-feature__copy">
+						<h2 id="feature-library">Media Library</h2>
+						<p>
+							Add GIF or WebP animations into the library and organize them in folders. Sources can be
+							added from a local folder, url link or from the RifGif extension
+						</p>
+					</div>
+					<div
+						class="landing-feature__media feature-demo"
+						data-feature-demo="library"
+					>
+						<div class="feature-demo__panel feature-demo__media-grid feature-demo__library-grid">
+							<img
+								src="/_site/media/gif-posters/3d/3dballs.webp.webp"
+								width="480"
+								height="480"
+								loading="lazy"
+								decoding="async"
+								alt="3D balls"
+							/><img
+								src="/_site/media/gif-posters/3d/3dbodies.webp.webp"
+								width="500"
+								height="500"
+								loading="lazy"
+								decoding="async"
+								alt="3D bodies"
+							/><img
+								src="/_site/media/gif-posters/3d/3dfluid.webp.webp"
+								width="500"
+								height="500"
+								loading="lazy"
+								decoding="async"
+								alt="3D fluid"
+							/>
+						</div>
+					</div>
+				</section>
+
+				<section
+					class="landing-feature"
+					aria-labelledby="feature-layouts"
+				>
+					<div class="landing-feature__copy">
+						<h2 id="feature-layouts">Choose a Layout</h2>
+						<p>
+							Pick a Layout to see how its placements divide the canvas. The sample Layouts include wide,
+							square, and portrait formats.
+						</p>
+					</div>
+					<div
+						class="landing-feature__media feature-demo"
+						data-feature-demo="layouts"
+					>
+						<figure class="feature-demo__layout">
+							<div class="feature-demo__layout-viewer">
+								<div
+									class="feature-demo__layout-frame"
+									style="--layout-ratio: 1.777778"
+									aria-hidden="true"
+								>
+									<span
+										><img
+											src="/_site/media/gif-posters/3d/3dfluid.webp.webp"
+											width="500"
+											height="500"
+											loading="lazy"
+											decoding="async"
+											alt=""
+									/></span>
+								</div>
+							</div>
+							<figcaption>Full · 16:9 · 1 placement</figcaption>
+						</figure>
+					</div>
+				</section>
+				<section
+					class="landing-feature"
+					aria-labelledby="feature-custom-layouts"
+				>
+					<div class="landing-feature__copy">
+						<h2 id="feature-custom-layouts">Custom Layouts</h2>
+						<p>Create custom layouts and reuse them across the project.</p>
+					</div>
+					<div
+						class="landing-feature__media feature-demo"
+						data-feature-demo="custom-layouts"
+					>
+						<div class="feature-demo__panel feature-demo__custom-layout">
+							<div
+								class="feature-demo__custom-layout-canvas feature-demo__custom-layout-placeholder"
+								aria-hidden="true"
+							></div>
+						</div>
+					</div>
+				</section>
+
+				<section
+					class="landing-feature"
+					aria-labelledby="feature-sets"
+				>
+					<div class="landing-feature__copy">
+						<h2 id="feature-sets">Create sets</h2>
+						<p>A set consist of multiple pages that can be quickly triggered or automaticly switched.</p>
+					</div>
+					<div
+						class="landing-feature__media feature-demo"
+						data-feature-demo="sets"
+					>
+						<figure class="feature-demo__set-editor">
+							<div class="feature-demo__set-preview">
+								<img
+									src="/_site/media/gif-posters/glitch/glitchytransition.webp.webp"
+									width="356"
+									height="200"
+									loading="lazy"
+									decoding="async"
+									alt="Glitchy transition"
+								/>
+							</div>
+							<figcaption class="feature-demo__set-caption">Glitch · Page 1</figcaption>
+						</figure>
+					</div>
+				</section>
+
+				<section
+					class="landing-feature"
+					aria-labelledby="feature-audio"
+				>
+					<div class="landing-feature__copy">
+						<h2 id="feature-audio">Tempo<br />estimation</h2>
+						<p>
+							Watch the simulated frequency bands and hit pattern. Toggle a band to include or exclude its
+							hits.
+						</p>
+					</div>
+					<div
+						class="landing-feature__media feature-demo"
+						data-feature-demo="audio"
+					>
+						<div class="feature-demo__panel">
+							<p class="feature-demo__subheading">Sample estimation · 120 BPM</p>
+						</div>
+					</div>
+				</section>
+				<section
+					class="landing-feature"
+					aria-labelledby="feature-effects"
+				>
+					<div class="landing-feature__copy">
+						<h2 id="feature-effects">Effects timeline</h2>
+						<p>
+							It's like a sequencer for effects. Fire them live or add keyframes to trigger on beat. Use
+							the 4 presets to quickly switch between effects.
+						</p>
+					</div>
+					<div
+						class="landing-feature__media feature-demo"
+						data-feature-demo="effects"
+					>
+						<div class="feature-demo__panel feature-demo__effects-demo">
+							<div class="feature-demo__effect-media">
+								<img
+									src="/_site/media/samples/posters/A-AP-page-2.webp"
+									width="480"
+									height="360"
+									loading="lazy"
+									decoding="async"
+									alt="Performer in white beneath an overpass"
+								/>
+							</div>
+						</div>
+					</div>
+				</section>
+				<section
+					class="landing-feature"
+					aria-labelledby="feature-frames"
+				>
+					<div class="landing-feature__copy">
+						<h2 id="feature-frames">Fine tune the frames</h2>
+						<p>
+							Choose which frames play in the loop. Click or drag across the frame strip to keep or skip
+							parts of the animation.
+						</p>
+					</div>
+					<div
+						class="landing-feature__media feature-demo"
+						data-feature-demo="frames"
+					>
+						<div class="feature-demo__panel feature-demo__frame-editor">
+							<div class="feature-demo__frame-preview">
+								<img
+									src="/_site/media/gif-posters/animations/adventuretime2.gif.webp"
+									width="480"
+									height="260"
+									loading="lazy"
+									decoding="async"
+									alt="Adventure Time animation preview"
+								/>
+							</div>
+						</div>
+					</div>
+				</section>
+				<section
+					class="landing-feature"
+					aria-labelledby="feature-export"
+				>
+					<div class="landing-feature__copy">
+						<h2 id="feature-export">Export GIF</h2>
+						<p>
+							Use the export function to turn dynamic pages or sets into a new GIF composition with custom
+							speed, fps and resolution.
+						</p>
+					</div>
+					<div
+						class="landing-feature__media feature-demo"
+						data-feature-demo="export"
+					>
+						<div class="feature-demo__panel feature-demo__export">
+							<div class="feature-demo__export-preview">
+								<img
+									src="/_site/media/gif-posters/3d/3dfluid.webp.webp"
+									width="240"
+									height="240"
+									loading="lazy"
+									decoding="async"
+									alt="3D fluid sample"
+								/>
+							</div>
+							<div class="feature-demo__export-menu">
+								<div class="feature-demo__export-menu-group">
+									<span>Page</span>
+									<span class="feature-demo__export-menu-item">Export Page</span>
+								</div>
+								<div class="feature-demo__export-menu-group">
+									<span>Set</span>
+									<span class="feature-demo__export-menu-item">Export Set</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</section>
+			</section>
+		</main>
+		<footer class="landing-footer">
+			<div class="landing-footer__inner landing__container">
+				<a
+					class="landing-header__brand"
+					href="/"
+					aria-label="RifGif home"
+					><img
+						src="/_site/img/rifgif_logo_v2.svg"
+						width="24"
+						height="24"
+						alt=""
+					/><span>rifgif<span class="landing-header__brand-period">.com</span></span></a
+				>
+				<p>Made by Filip Peralov.</p>
+				<div>
+					<a href="#main">Back to top ↑</a>
+				</div>
+			</div>
+		</footer>
+	</body>
+</html>

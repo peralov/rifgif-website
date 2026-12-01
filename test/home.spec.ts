@@ -1,0 +1,79 @@
+import { expect, test } from "@playwright/test";
+
+test("Home offers a playable Studio preview with the controls below it", async ({ page }) => {
+	await page.addInitScript(() => {
+		const origin = Date.now();
+		let elapsed = 0;
+		Date.now = () => origin + elapsed;
+		window.addEventListener("test-demo-time", (event) => {
+			elapsed = (event as CustomEvent<number>).detail;
+		});
+	});
+	await page.goto("/");
+	await expect(page.getByRole("heading", { name: "GIF to the beat" })).toBeVisible();
+	await expect(page.getByText("WHY I MADE IT")).toHaveCount(0);
+	await expect(page.getByText("EXPORT AND SHARE")).toHaveCount(0);
+	await expect(page.getByText("THE ROADMAP")).toHaveCount(0);
+
+	const studio = page.locator('[data-feature-demo="home-studio"]');
+	const preview = studio.locator(".home-studio__preview");
+	await expect(preview).toHaveCSS("height", "480px");
+	const canvas = preview.locator("canvas");
+	await expect(canvas).toBeVisible();
+
+	const tempo = studio.getByRole("form", { name: "Beat clock" });
+	const deck = studio.getByRole("region", { name: "Control deck" });
+	const playback = deck.getByRole("region", { name: "Playback and page advance controls" });
+	const launcher = deck.getByRole("region", { name: "Page Launcher" });
+	const timeline = deck.getByRole("group", { name: "Effect keyframes" });
+	const previewBox = (await preview.boundingBox())!;
+	const tempoBox = (await tempo.boundingBox())!;
+	const deckBox = (await deck.boundingBox())!;
+	expect(tempoBox.y).toBeGreaterThanOrEqual(previewBox.y + previewBox.height);
+	expect(deckBox.y).toBeGreaterThanOrEqual(tempoBox.y + tempoBox.height);
+	expect((await playback.boundingBox())!.x).toBeLessThan((await launcher.boundingBox())!.x);
+	expect((await launcher.boundingBox())!.x).toBeLessThan((await timeline.boundingBox())!.x);
+	await expect(tempo.getByRole("button")).toHaveText(["Set", "Tap"]);
+
+	const stop = playback.getByRole("button", { name: "Stop playback" });
+	await stop.click();
+	await expect(stop).toHaveAttribute("aria-pressed", "true");
+	await playback.getByRole("button", { name: "Normal" }).click();
+	const tvPage = launcher.getByRole("button", { name: "Launch TV, Page 1" });
+	await tvPage.click();
+	await expect(tvPage).toHaveClass(/page-launcher__button--live/);
+	await playback.getByRole("button", { name: "1/2", exact: true }).click();
+	await expect(launcher.getByRole("button", { name: "Launch TV, Page 2" })).toHaveClass(
+		/page-launcher__button--live/,
+	);
+	await playback.getByRole("button", { name: "Stop page auto-advance" }).click();
+
+	await tempo.getByRole("spinbutton").fill("90");
+	await tempo.getByRole("button", { name: "Set", exact: true }).click();
+	await expect(tempo.getByRole("img", { name: "Beat and bar indicator at 90 BPM" })).toBeVisible();
+	await deck.getByRole("group", { name: "Effect presets" }).getByRole("button", { name: "2", exact: true }).click();
+	await page.evaluate(() => window.dispatchEvent(new CustomEvent("test-demo-time", { detail: 700 })));
+	await expect(canvas).toHaveCSS("filter", "contrast(0.25) brightness(1.6)");
+});
+
+test("Home reflows the demo on phones and links to the About page", async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/");
+	const studio = page.locator('[data-feature-demo="home-studio"]');
+	const preview = studio.locator(".home-studio__preview");
+	const playback = studio.getByRole("region", { name: "Playback and page advance controls" });
+	const launcher = studio.getByRole("region", { name: "Page Launcher" });
+	await expect(launcher).toBeVisible();
+	await expect(preview.locator("img")).toBeVisible();
+	expect((await preview.boundingBox())!.height).toBeLessThan(480);
+	expect((await playback.boundingBox())!.y).toBeLessThan((await launcher.boundingBox())!.y);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+	await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "About" }).click();
+	await expect(page).toHaveURL("/about/");
+	await expect(page.getByRole("heading", { level: 1, name: "About RifGif" })).toBeVisible();
+	for (const id of ["about", "share", "roadmap"]) {
+		await expect(page.locator(`#${id}`).getByRole("heading", { level: 2 })).toBeVisible();
+	}
+});

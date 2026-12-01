@@ -1,0 +1,50 @@
+:root {
+	color-scheme: dark;
+	font-synthesis: none;
+
+	--color-bg: #0b0e0d;
+	--color-canvas: #020303;
+	--color-surface: #111513;
+	--color-surface-raised: #171c19;
+	--color-surface-inset: #080a09;
+	--color-set-context: #18241f;
+	--color-control: #1d231f;
+	--color-control-hover: #242b26;
+	--color-selected: #173327;
+	--color-selected-hover: #1b3b2d;
+	--color-border: #252c28;
+	--color-border-strong: #4b5750;
+	--color-text-highlight: #f2f4f2;
+	--color-text-primary: #d2d8d4;
+	--color-text-secondary: #b2bbb5;
+	--color-text-muted: #909a93;
+	--color-text-inverse: #07120d;
+	--color-accent: #2aa66e;
+	--color-accent-highlight: #49e094;
+	--color-accent-dim: rgb(42 166 110 / 13%);
+	--color-accent-alt: #65a7d8;
+	--color-focus: #7db5f1;
+	--color-queued: #d6a84b;
+	--color-warning: var(--color-queued);
+	--color-error: #df6a68;
+
+	--font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--font-mono:
+		"Roboto Mono Variable", "Roboto Mono", ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+	--text-meta: 0.75rem;
+	--text-ui: 0.75rem;
+	--text-control: 0.75rem;
+	--text-label: 0.7rem;
+	--text-heading: 1rem;
+
+	--control-height: 32px;
+	--control-font-size: var(--text-control);
+	--control-button-padding: 0.3rem 0.6rem;
+	--control-field-padding: 0.5rem 0.625rem;
+
+	--line: 1px solid var(--color-border);
+	--line-strong: 1px solid var(--color-border-strong);
+	--radius-sm: 2px;
+	--radius-md: 4px;
+	--shadow-panel: 0 1.25rem 3.75rem rgb(0 0 0 / 28%);
+}

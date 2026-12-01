@@ -1,0 +1,57 @@
+name: Build public website
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      app_ref:
+        description: Application commit or branch to build against
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rifgif-website
+    env:
+      RIFGIF_APP_ROOT: ${{ github.workspace }}/rifgif
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: rifgif-website
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: peralov/rifgif
+          path: rifgif
+          persist-credentials: false
+          ref: ${{ inputs.app_ref || vars.RIFGIF_APP_REF }}
+          token: ${{ secrets.RIFGIF_APP_READ_TOKEN || github.token }}
+      - id: app_revision
+        run: echo "sha=$(git -C ../rifgif rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            rifgif-website/package-lock.json
+            rifgif/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix ../rifgif
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: npm run build:web --prefix ../rifgif
+      - run: npm run smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rifgif-website-${{ github.sha }}-app-${{ steps.app_revision.outputs.sha }}
+          path: rifgif-website/dist/
+          if-no-files-found: error

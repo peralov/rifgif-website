@@ -1,0 +1,116 @@
+.home-hero {
+	padding-block: var(--landing-page-heading-inset);
+}
+
+.home-hero__layout {
+	display: grid;
+	gap: clamp(1.5rem, 3vw, 3.5rem);
+	margin-block-start: clamp(1.75rem, 3.5vw, 3.5rem);
+}
+
+.home-hero__copy {
+	display: grid;
+	justify-items: start;
+	align-content: start;
+	gap: 1rem;
+	color: var(--color-text-secondary);
+	line-height: 1.55;
+}
+
+.home-hero__copy p {
+	margin: 0;
+}
+
+@media (min-width: 52rem) {
+	.home-hero__layout {
+		grid-template-columns: minmax(12rem, 1fr) minmax(0, 4fr);
+	}
+}
+
+.home-studio {
+	border: var(--line);
+	background: var(--color-surface);
+}
+
+.home-studio__preview {
+	--preview-padding-block: 0px;
+	--preview-padding-inline: 0px;
+
+	height: min(480px, 75cqw);
+	overflow: hidden;
+	background: var(--color-canvas);
+}
+
+.home-studio__preview > .feature-demo__viewer-preview {
+	width: 100%;
+	height: 100%;
+	margin: 0;
+}
+
+.home-studio__preview .played-viewer-monitor {
+	background: var(--color-canvas);
+}
+
+.home-studio__preview > :is(img, .feature-demo__page-composition) {
+	width: min(100%, 640px);
+	height: 100%;
+	margin-inline: auto;
+	object-fit: cover;
+}
+
+.home-studio > .speed-demo__tempo {
+	border-inline: 0;
+}
+
+.home-studio__deck {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1px;
+	border-block-start: var(--line-strong);
+	background: var(--color-border);
+}
+
+.home-studio__deck > * {
+	min-width: 0;
+	background: var(--color-surface);
+}
+
+.home-studio__deck > :is(.playback-panel, .home-studio__launcher) {
+	padding: 0.875rem 0.75rem;
+}
+
+.home-studio__launcher {
+	--page-launcher-label-width: 64px;
+
+	overflow-x: auto;
+}
+
+.home-studio__deck > .feature-demo__effects {
+	width: 100%;
+	border: 0;
+}
+
+.home-studio__deck > .feature-demo__effects .feature-demo__timeline-row {
+	grid-template-columns: 3.125rem clamp(0.75rem, 3cqw, 1.5rem) repeat(16, minmax(0, 1fr));
+	column-gap: 1px;
+}
+
+@container (min-width: 30rem) {
+	.home-studio__deck {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	.home-studio__deck > .feature-demo__effects {
+		grid-column: 1 / -1;
+	}
+}
+
+@container (min-width: 55rem) {
+	.home-studio__deck {
+		grid-template-columns: 15rem 15.75rem minmax(0, 1fr);
+	}
+
+	.home-studio__deck > .feature-demo__effects {
+		grid-column: auto;
+	}
+}

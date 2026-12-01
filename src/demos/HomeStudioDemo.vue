@@ -1,0 +1,115 @@
+<script setup lang="ts">
+import { computed, defineAsyncComponent, shallowRef, useTemplateRef } from "vue";
+
+import { demoSets } from "../fixtures/page-advance";
+import type { ViewerEffectsPlayback } from "../studio-ui/effects";
+import { BeatClockControls, PageLauncherPanel, PlaybackPanel } from "../studio-ui/page-advance";
+import DemoPagePreview from "./DemoPagePreview.vue";
+import EffectsTimelinePanel from "./EffectsTimelinePanel.vue";
+import { useDemoMediaQuery, useDemoVisibility } from "./useDemoVisibility";
+import { usePerformanceDemo } from "./usePerformanceDemo";
+
+const ViewerPreview = defineAsyncComponent(() => import("./ViewerPreview.vue"));
+const studio = useTemplateRef("studio");
+const inView = useDemoVisibility(studio);
+const canAnimate = useDemoMediaQuery("(prefers-reduced-motion: no-preference)");
+const running = computed(() => inView.value && canAnimate.value);
+const effectsPlayback = shallowRef<ViewerEffectsPlayback>();
+const {
+	rows,
+	page,
+	target,
+	layout,
+	clock,
+	mediaPlayback,
+	playing,
+	allowedPageAdvanceBeats,
+	advanceBeats,
+	updateTempo,
+	updatePlayback,
+	updatePageAdvance,
+	launch,
+	handleTempoKey,
+} = usePerformanceDemo(demoSets, demoSets[1], running);
+</script>
+
+<template>
+	<div
+		ref="studio"
+		class="home-studio"
+	>
+		<div class="home-studio__preview">
+			<Suspense v-if="running">
+				<ViewerPreview
+					aspect-ratio="4:3"
+					:media="page.items"
+					:layout="layout"
+					:clock="clock"
+					:media-playback="mediaPlayback"
+					:effects-playback="effectsPlayback"
+				/>
+				<template #fallback>
+					<DemoPagePreview
+						:page="page"
+						:animated="false"
+					/>
+				</template>
+			</Suspense>
+			<DemoPagePreview
+				v-else
+				:page="page"
+				:animated="false"
+			/>
+		</div>
+		<div
+			class="speed-demo__tempo"
+			@keydown="handleTempoKey"
+		>
+			<BeatClockControls
+				show-action-status
+				hide-tempo-multipliers
+				:speed="clock.bpm"
+				:beat-origin-at="clock.originAt"
+				:disabled="false"
+				@update-beat-clock="updateTempo"
+				@update-speed="updateTempo({ ...clock, bpm: $event })"
+			/>
+		</div>
+		<section
+			class="home-studio__deck"
+			aria-label="Control deck"
+		>
+			<PlaybackPanel
+				class="speed-demo__playback"
+				:media-playback-enabled="playing"
+				:media-playback-rate="mediaPlayback.rate"
+				:page-advance-beat-sync="advanceBeats ?? allowedPageAdvanceBeats[1]"
+				:allowed-page-advance-beats="allowedPageAdvanceBeats"
+				:page-autoplay-enabled="advanceBeats !== null"
+				:disabled="!canAnimate"
+				:page-advance-disabled="!canAnimate"
+				@stop-media-playback="updatePlayback(false)"
+				@update-media-playback-rate="updatePlayback(true, $event)"
+				@update-page-advance="updatePageAdvance"
+				@stop-page-autoplay="advanceBeats = null"
+			/>
+			<div class="home-studio__launcher">
+				<PageLauncherPanel
+					gesture-scope="website-home-studio"
+					active
+					:minimum-columns="1"
+					:rows="rows"
+					:active-target="target"
+					:editor-target="null"
+					@launch="launch"
+					@open-for-editing="launch"
+				/>
+			</div>
+			<EffectsTimelinePanel
+				:clock="clock"
+				:running="running"
+				@playback="effectsPlayback = $event"
+			/>
+		</section>
+	</div>
+</template>

@@ -1,0 +1,50 @@
+@import "./landing/style.css";
+
+:root {
+	--landing-page-heading-inset: clamp(2rem, 5vw, 4.5rem);
+}
+
+.landing-header__nav a[aria-current="page"] {
+	color: var(--color-text-highlight);
+	text-decoration: underline;
+	text-decoration-color: var(--color-accent);
+	text-underline-offset: 0.45em;
+}
+
+.features-page {
+	border-top: 0;
+	padding-block-start: var(--landing-page-heading-inset);
+}
+
+.landing-page-title {
+	margin: 0;
+	border: 0;
+	color: var(--color-text-highlight);
+	font-size: clamp(2.6rem, 5.3vw, 5.7rem);
+	font-weight: 800;
+	line-height: 1.06;
+	letter-spacing: -0.025em;
+}
+
+.landing-page-title em {
+	color: var(--color-accent-highlight);
+	font-style: normal;
+}
+
+.about-intro {
+	padding-block-start: var(--landing-page-heading-inset);
+}
+
+.features-page .landing-feature__copy h2 {
+	margin: 0 0 1.2rem;
+	color: var(--color-text-highlight);
+	font-size: clamp(1.9rem, 3vw, 3.25rem);
+	line-height: 1.15;
+	letter-spacing: -0.015em;
+}
+
+@media (width > 1200px) {
+	.features-page .landing-feature {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	}
+}
