@@ -1,30 +1,22 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, useTemplateRef } from "vue";
+import { defineAsyncComponent, useTemplateRef } from "vue";
 
-import { demoSets, type DemoSet } from "../fixtures/page-advance";
+import { demoSets } from "../fixtures/page-advance";
 import { BeatClockControls, ControlPanelHeader, PageLauncherPanel, PlaybackPanel } from "../studio-ui/page-advance";
 import DemoPagePreview from "./DemoPagePreview.vue";
-import { useDemoMediaQuery, useDemoVisibility } from "./useDemoVisibility";
+import { useDemoPlayback } from "./useDemoPlayback";
 import { usePerformanceDemo } from "./usePerformanceDemo";
 
 const ViewerPreview = defineAsyncComponent(() => import("./ViewerPreview.vue"));
 const maxLauncherPages = 4;
-const speedSets = demoSets
-	.filter(({ id }) => id !== "animated")
-	.map((set): DemoSet => ({
-		...set,
-		pages: [set.pages[0], ...set.pages.slice(1).filter(({ number }) => number <= maxLauncherPages)],
-	}));
-const initialSet = speedSets.find(({ id }) => id === "3d") ?? demoSets[1];
 const footer = useTemplateRef("footer");
-const inView = useDemoVisibility(footer);
-const canAnimate = useDemoMediaQuery("(prefers-reduced-motion: no-preference)");
-const running = computed(() => inView.value && canAnimate.value);
+const { canAnimate, canUseViewer, running, animateImage } = useDemoPlayback(footer);
 const {
 	rows,
 	set,
 	page,
 	target,
+	pendingTarget,
 	layout,
 	clock,
 	mediaPlayback,
@@ -36,12 +28,13 @@ const {
 	updatePageAdvance,
 	launch,
 	handleTempoKey,
-} = usePerformanceDemo(speedSets, initialSet, running);
+} = usePerformanceDemo(demoSets, demoSets[1], running);
 </script>
 
 <template>
 	<div>
 		<section
+			v-if="canUseViewer"
 			class="speed-demo__tempo"
 			@keydown="handleTempoKey"
 		>
@@ -58,11 +51,13 @@ const {
 		<div
 			ref="footer"
 			class="feature-demo__speed-footer"
+			:class="{ 'feature-demo__speed-footer--native': !canUseViewer }"
 			role="region"
 			aria-label="Playback Control demo"
 			tabindex="0"
 		>
 			<PlaybackPanel
+				v-if="canUseViewer"
 				class="speed-demo__playback"
 				:media-playback-enabled="playing"
 				:media-playback-rate="mediaPlayback.rate"
@@ -83,6 +78,8 @@ const {
 					:minimum-columns="maxLauncherPages"
 					:rows="rows"
 					:active-target="target"
+					:pending-target="pendingTarget"
+					pulse-pending
 					:editor-target="null"
 					@launch="launch"
 					@open-for-editing="launch"
@@ -115,7 +112,7 @@ const {
 					<DemoPagePreview
 						v-else
 						:page="page"
-						:animated="false"
+						:animated="animateImage"
 					/>
 				</div>
 			</section>

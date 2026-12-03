@@ -1,24 +1,23 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, shallowRef, useTemplateRef } from "vue";
+import { defineAsyncComponent, shallowRef, useTemplateRef } from "vue";
 
 import { demoSets } from "../fixtures/page-advance";
 import type { ViewerEffectsPlayback } from "../studio-ui/effects";
 import { BeatClockControls, PageLauncherPanel, PlaybackPanel } from "../studio-ui/page-advance";
 import DemoPagePreview from "./DemoPagePreview.vue";
 import EffectsTimelinePanel from "./EffectsTimelinePanel.vue";
-import { useDemoMediaQuery, useDemoVisibility } from "./useDemoVisibility";
+import { useDemoPlayback } from "./useDemoPlayback";
 import { usePerformanceDemo } from "./usePerformanceDemo";
 
 const ViewerPreview = defineAsyncComponent(() => import("./ViewerPreview.vue"));
 const studio = useTemplateRef("studio");
-const inView = useDemoVisibility(studio);
-const canAnimate = useDemoMediaQuery("(prefers-reduced-motion: no-preference)");
-const running = computed(() => inView.value && canAnimate.value);
+const { canAnimate, canUseViewer, running, animateImage } = useDemoPlayback(studio);
 const effectsPlayback = shallowRef<ViewerEffectsPlayback>();
 const {
 	rows,
 	page,
 	target,
+	pendingTarget,
 	layout,
 	clock,
 	mediaPlayback,
@@ -30,7 +29,7 @@ const {
 	updatePageAdvance,
 	launch,
 	handleTempoKey,
-} = usePerformanceDemo(demoSets, demoSets[1], running);
+} = usePerformanceDemo(demoSets, demoSets[0], running);
 </script>
 
 <template>
@@ -58,10 +57,11 @@ const {
 			<DemoPagePreview
 				v-else
 				:page="page"
-				:animated="false"
+				:animated="animateImage"
 			/>
 		</div>
 		<div
+			v-if="canUseViewer"
 			class="speed-demo__tempo"
 			@keydown="handleTempoKey"
 		>
@@ -80,6 +80,7 @@ const {
 			aria-label="Control deck"
 		>
 			<PlaybackPanel
+				v-if="canUseViewer"
 				class="speed-demo__playback"
 				:media-playback-enabled="playing"
 				:media-playback-rate="mediaPlayback.rate"
@@ -100,12 +101,15 @@ const {
 					:minimum-columns="1"
 					:rows="rows"
 					:active-target="target"
+					:pending-target="pendingTarget"
+					pulse-pending
 					:editor-target="null"
 					@launch="launch"
 					@open-for-editing="launch"
 				/>
 			</div>
 			<EffectsTimelinePanel
+				v-if="canUseViewer"
 				:clock="clock"
 				:running="running"
 				@playback="effectsPlayback = $event"

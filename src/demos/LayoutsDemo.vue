@@ -11,12 +11,10 @@ import { useDemoVisibility } from "./useDemoVisibility";
 const preview = useTemplateRef("preview");
 const inView = useDemoVisibility(preview);
 
-const placementMedia = [
-	collectionMedia("3d", "3dfluid.webp"),
-	collectionMedia("3d", "hand.webp"),
-	collectionMedia("3d", "3dprism.webp"),
-	collectionMedia("3d", "3dballs.webp"),
-] as const;
+const fluid = collectionMedia("3d", "3dfluid.webp");
+const balls = collectionMedia("3d", "3dballs.webp");
+const bodies = collectionMedia("3d", "3dbodies.webp");
+const placementMedia = [fluid, balls, bodies, fluid] as const;
 
 const active = shallowRef<Layout>(demoLayouts[0]);
 

@@ -13,32 +13,35 @@ const canAnimate = useDemoMediaQuery("(prefers-reduced-motion: no-preference)");
 const prefix = "project-folder:";
 const root = { key: "all-media", label: "All media", count: allMedia.length };
 const activeKey = shallowRef(root.key);
-const activeMedia = shallowRef<string | undefined>(allMedia[0]?.id);
-const playingMedia = computed(() => (inView.value && canAnimate.value ? activeMedia.value : undefined));
+const hoveredMedia = shallowRef<string | undefined>(allMedia[0]?.id);
+const selectedMedia = shallowRef<string>();
+const playingMedia = computed(() =>
+	inView.value && canAnimate.value ? (hoveredMedia.value ?? selectedMedia.value) : undefined,
+);
 const folders = collections.map(({ id, label, items }) => ({ id, name: label, count: items.length }));
 const activeFolder = computed(() => collections.find(({ id }) => `${prefix}${id}` === activeKey.value));
 const visibleItems = computed(() => activeFolder.value?.items ?? allMedia);
 
 function selectFolder(key: string): void {
 	activeKey.value = key;
-	activeMedia.value = undefined;
+	hoveredMedia.value = undefined;
+	selectedMedia.value = undefined;
 }
 function previewOnHover(event: PointerEvent, id: string): void {
 	if (event.pointerType !== "touch") {
-		activeMedia.value = id;
+		hoveredMedia.value = id;
 	}
 }
 
-function stopPreview(id: string): void {
-	if (activeMedia.value === id) {
-		activeMedia.value = undefined;
+function stopHoverPreview(id: string): void {
+	if (hoveredMedia.value === id) {
+		hoveredMedia.value = undefined;
 	}
 }
 
-function togglePreview(event: MouseEvent, id: string): void {
-	if (event.detail === 0 || (event instanceof PointerEvent && event.pointerType === "touch")) {
-		activeMedia.value = activeMedia.value === id ? undefined : id;
-	}
+function togglePreview(id: string): void {
+	hoveredMedia.value = undefined;
+	selectedMedia.value = selectedMedia.value === id ? undefined : id;
 }
 </script>
 
@@ -77,8 +80,8 @@ function togglePreview(event: MouseEvent, id: string): void {
 					:aria-label="`Preview ${item.alt.toLowerCase()}`"
 					:aria-pressed="playingMedia === item.id"
 					@pointerenter="previewOnHover($event, item.id)"
-					@pointerleave="$event.pointerType !== 'touch' && stopPreview(item.id)"
-					@click="togglePreview($event, item.id)"
+					@pointerleave="$event.pointerType !== 'touch' && stopHoverPreview(item.id)"
+					@click="togglePreview(item.id)"
 				>
 					<DemoImage
 						alt=""

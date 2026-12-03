@@ -28,6 +28,17 @@ export function usePerformanceDemo(sets: readonly DemoSet[], initialSet: DemoSet
 	const allowedPageAdvanceBeats = [0.5, 1, 2] as const;
 	const advanceBeats = shallowRef<Exclude<PageAdvanceBeatSync, "instant"> | null>(null);
 
+	const upcoming = computed(() => {
+		if (!running.value || !playing.value || advanceBeats.value === null || set.value.pages.length < 2) {
+			return null;
+		}
+		const nextPage = set.value.pages[set.value.pages.indexOf(page.value) + 1] ?? set.value.pages[0];
+		return { set: set.value, page: nextPage };
+	});
+	const pendingTarget = computed(() =>
+		upcoming.value ? { projectSetId: upcoming.value.set.id, pageId: upcoming.value.page.id } : null,
+	);
+
 	let shortcuts: StudioShortcutHandlers | undefined;
 	provide(studioShortcutRegistryKey, {
 		register(handlers) {
@@ -68,16 +79,14 @@ export function usePerformanceDemo(sets: readonly DemoSet[], initialSet: DemoSet
 	}
 
 	watch(
-		[running, playing, advanceBeats, clock, active],
-		([visible, isPlaying, beats, beatClock, selection], _, onCleanup) => {
-			if (!visible || !isPlaying || beats === null) {
+		[upcoming, advanceBeats, clock],
+		([next, beats, beatClock], _, onCleanup) => {
+			if (!next || beats === null) {
 				return;
 			}
-			const { set, page } = selection;
-			const nextPage = set.pages[set.pages.indexOf(page) + 1] ?? set.pages[0];
 			const timer = window.setTimeout(
 				() => {
-					active.value = { set, page: nextPage };
+					active.value = next;
 				},
 				getBeatIntervalMs(beatClock.bpm, beats),
 			);
@@ -90,6 +99,7 @@ export function usePerformanceDemo(sets: readonly DemoSet[], initialSet: DemoSet
 		set,
 		page,
 		target,
+		pendingTarget,
 		layout,
 		clock,
 		mediaPlayback,

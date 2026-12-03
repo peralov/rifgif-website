@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, useTemplateRef } from "vue";
 
-import { demoSets } from "../fixtures/page-advance";
+import { createDemoLauncherRows, demoSets, type DemoSet } from "../fixtures/page-advance";
+import { PageLauncherPanel } from "../studio-ui/page-advance";
 import { IndicatorLight, TabStripHeader } from "../studio-ui/set-tabs";
 import DemoPagePreview from "./DemoPagePreview.vue";
 import { useDemoVisibility } from "./useDemoVisibility";
@@ -9,6 +10,7 @@ import { useDemoVisibility } from "./useDemoVisibility";
 const host = useTemplateRef("host");
 const inView = useDemoVisibility(host);
 const tabStrip = useTemplateRef("tabStrip");
+const rows = createDemoLauncherRows(demoSets);
 const activeIndex = shallowRef(0);
 const selectedPages = shallowRef<Partial<Record<(typeof demoSets)[number]["id"], number>>>({});
 const activeSet = computed(() => demoSets[activeIndex.value] ?? demoSets[0]);
@@ -16,16 +18,27 @@ const activePage = computed(() => {
 	const { id, pages } = activeSet.value;
 	return pages.find(({ number }) => number === selectedPages.value[id]) ?? pages[0];
 });
+const target = computed(() => ({ projectSetId: activeSet.value.id, pageId: activePage.value.id }));
 const pageSlots = computed(() => {
-	const pages = new Map(activeSet.value.pages.map((page) => [page.number, page]));
-	return Array.from({ length: Math.max(...pages.keys()) }, (_, index) => ({
+	const pageNumbers = new Set(activeSet.value.pages.map(({ number }) => number));
+	return Array.from({ length: 8 }, (_, index) => ({
 		number: index + 1,
-		populated: pages.has(index + 1),
+		populated: pageNumbers.has(index + 1),
 	}));
 });
 
 function selectPage(number: number): void {
 	selectedPages.value = { ...selectedPages.value, [activeSet.value.id]: number };
+}
+
+function launch({ projectSetId, pageId }: { projectSetId: string; pageId: string }): void {
+	const setIndex = demoSets.findIndex(({ id }) => id === projectSetId);
+	const set: DemoSet | undefined = demoSets[setIndex];
+	const page = set?.pages.find(({ id }) => id === pageId);
+	if (page) {
+		activeIndex.value = setIndex;
+		selectPage(page.number);
+	}
 }
 
 async function handleTabKey(event: KeyboardEvent): Promise<void> {
@@ -90,39 +103,50 @@ async function handleTabKey(event: KeyboardEvent): Promise<void> {
 			:hidden="activeSet.id !== set.id"
 		>
 			<template v-if="activeSet.id === set.id">
-				<figure>
-					<div class="feature-demo__set-preview">
-						<DemoPagePreview
-							:key="activePage.id"
-							:page="activePage"
-							:animated="inView"
-						/>
-					</div>
-					<figcaption
-						class="feature-demo__set-caption"
-						aria-live="polite"
-					>
-						{{ set.label }} · Page {{ activePage.number }}
-					</figcaption>
-				</figure>
+				<div class="feature-demo__set-preview">
+					<DemoPagePreview
+						:key="activePage.id"
+						:page="activePage"
+						:animated="inView"
+					/>
+				</div>
 				<nav
 					class="feature-demo__set-pages"
 					:aria-label="`${set.label} Pages`"
 				>
-					<button
-						v-for="slot in pageSlots"
-						:key="slot.number"
-						class="feature-demo__set-page"
-						type="button"
-						:disabled="!slot.populated"
-						:aria-label="`Page ${slot.number}`"
-						:aria-current="activePage.number === slot.number ? 'step' : undefined"
-						@click="selectPage(slot.number)"
-					>
-						{{ slot.number }}
-					</button>
+					<template v-for="slot in pageSlots" :key="slot.number">
+						<button
+							v-if="slot.populated"
+							class="feature-demo__set-page"
+							type="button"
+							:aria-label="`Page ${slot.number}`"
+							:aria-current="activePage.number === slot.number ? 'step' : undefined"
+							@click="selectPage(slot.number)"
+						>
+							{{ slot.number }}
+						</button>
+						<span
+							v-else
+							class="feature-demo__set-page-empty"
+							aria-hidden="true"
+						></span>
+					</template>
 				</nav>
 			</template>
 		</div>
 	</div>
+	<Teleport to="#live-sets-launch-pads">
+		<div class="live-sets__launcher">
+			<PageLauncherPanel
+				gesture-scope="website-live-sets"
+				active
+				:minimum-columns="1"
+				:rows="rows"
+				:active-target="target"
+				:editor-target="null"
+				@launch="launch"
+				@open-for-editing="launch"
+			/>
+		</div>
+	</Teleport>
 </template>

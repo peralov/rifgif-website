@@ -9,22 +9,31 @@ import {
 	type GifPlaybackBeats,
 } from "../studio-ui/beat-sync";
 
-import { beatSyncFrames, beatSyncMedia } from "../fixtures/page-advance";
+import { beatSyncMedia, beatSyncMobilePreviews } from "../fixtures/page-advance";
 import DemoImage from "./DemoImage.vue";
-import { useDemoMediaQuery, useDemoVisibility } from "./useDemoVisibility";
+import { useDemoPlayback } from "./useDemoPlayback";
 
 const ViewerPreview = defineAsyncComponent(() => import("./ViewerPreview.vue"));
 const host = useTemplateRef("host");
-const inView = useDemoVisibility(host);
-const canAnimate = useDemoMediaQuery("(prefers-reduced-motion: no-preference)");
+const { canUseViewer, running, animateImage } = useDemoPlayback(host);
 const media = [beatSyncMedia];
 const clock = { bpm: 120, originAt: Date.now() };
-const value = shallowRef<GifPlaybackBeats | undefined>(8);
-const options = GIF_PLAYBACK_BEAT_OPTIONS.map((beats) => ({ value: beats, label: formatGifPlaybackBeats(beats) }));
+const desktopValue = shallowRef<GifPlaybackBeats | undefined>(8);
+const mobilePreview = shallowRef<(typeof beatSyncMobilePreviews)[number]>(beatSyncMobilePreviews[1]);
+const value = computed(() => (canUseViewer.value ? desktopValue.value : mobilePreview.value.value));
+const desktopOptions = GIF_PLAYBACK_BEAT_OPTIONS.map((beats) => ({ value: beats, label: formatGifPlaybackBeats(beats) }));
+const mobileOptions = beatSyncMobilePreviews.map(({ value }) => ({ value, label: formatGifPlaybackBeats(value) }));
 const readout = computed(() => (value.value === undefined ? "Auto" : formatGifPlaybackBeats(value.value)));
 
 function select(beats: string | number): void {
-	value.value = GIF_PLAYBACK_BEAT_OPTIONS.find((option) => option === beats);
+	if (canUseViewer.value) {
+		desktopValue.value = GIF_PLAYBACK_BEAT_OPTIONS.find((option) => option === beats);
+		return;
+	}
+	const preview = beatSyncMobilePreviews.find(({ value }) => value === beats);
+	if (preview) {
+		mobilePreview.value = preview;
+	}
 }
 </script>
 
@@ -35,19 +44,22 @@ function select(beats: string | number): void {
 	>
 		<div class="feature-demo__sync-media">
 			<ViewerPreview
-				v-if="inView && canAnimate"
+				v-if="running"
 				:media="media"
 				:aspect-ratio="beatSyncMedia.aspectRatio"
-				:frames="beatSyncFrames"
-				:beats="value ?? null"
+				:beats="desktopValue ?? null"
 				:clock="clock"
 			/>
 			<DemoImage
 				v-else
-				:media="beatSyncMedia"
+				:media="canUseViewer ? beatSyncMedia : mobilePreview.media"
+				:animated="animateImage"
 			/>
 		</div>
-		<div class="feature-demo__sync-controls">
+		<div
+			class="feature-demo__sync-controls"
+			:class="{ 'feature-demo__sync-controls--mobile': !canUseViewer }"
+		>
 			<div aria-live="polite">
 				<ControlPanelHeader
 					title="Beat Sync"
@@ -56,17 +68,18 @@ function select(beats: string | number): void {
 			</div>
 			<OptionButtonGroup
 				group-label="Beats per GIF loop"
-				:options="options"
+				:options="canUseViewer ? desktopOptions : mobileOptions"
 				:value="value"
 				:disabled="false"
 				@select="select"
 			/>
 			<button
+				v-if="canUseViewer"
 				class="feature-demo__action"
 				type="button"
 				aria-label="Reset beat sync to Auto"
-				:disabled="value === undefined"
-				@click="value = undefined"
+				:disabled="desktopValue === undefined"
+				@click="desktopValue = undefined"
 			>
 				Reset
 			</button>

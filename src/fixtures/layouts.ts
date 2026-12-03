@@ -42,7 +42,7 @@ export const livePageLayouts: readonly Layout[] = [
 	grid("4 Items", "live-four", "4:3", 2, 2),
 ];
 
-export const glitchGridLayout = grid("6 × 4", "glitch-grid", "4:3", 6, 4);
+export const tiledDemoLayout = grid("4 × 4", "demo-grid", "4:3", 4, 4);
 
 const customAreas = [
 	[0, 0, 3, 4],

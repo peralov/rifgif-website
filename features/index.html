@@ -88,10 +88,6 @@
 		/>
 		<link
 			rel="stylesheet"
-			href="/src/demos/page-advance.css"
-		/>
-		<link
-			rel="stylesheet"
 			href="/src/demos/feature-demos.css"
 		/>
 		<script
@@ -133,7 +129,7 @@
 				<a
 					class="landing-header__studio"
 					href="%VITE_WEBSITE_STUDIO_URL%"
-					>Open Studio <span aria-hidden="true">↗</span></a
+					>Open RifGif <span aria-hidden="true">↗</span></a
 				>
 			</div>
 		</header>
@@ -147,30 +143,27 @@
 						id="features-title"
 						class="landing-page-title"
 					>
-						RifGif <em>Features</em>
+						<em>RifGif</em> Features
 					</h1>
 				</div>
 				<section
-					class="landing-feature landing-feature--page-advance"
-					aria-labelledby="page-advance-heading"
+					class="landing-feature"
+					aria-labelledby="feature-live-sets"
 				>
 					<div class="landing-feature__copy">
-						<h2 id="page-advance-heading">Live Visuals</h2>
+						<h2 id="feature-live-sets">Live Sets</h2>
 						<p>
-							Switch between visuals using the quick launch pads. Click the controls below to see it in
-							action.
+							Create sets that can hold hundreds of gifs arranged in different layouts. Add new media while
+							performing and use the launch controls to trigger changes in the projected viewer.
 						</p>
-						<div
-							id="live-visuals-launch-pads"
-							class="page-advance-demo"
-						></div>
+						<div id="live-sets-launch-pads"></div>
 					</div>
 					<div
-						class="landing-feature__media feature-demo page-advance-demo"
-						data-feature-demo="page-advance"
+						class="landing-feature__media feature-demo"
+						data-feature-demo="live-sets"
 					>
-						<div class="page-advance-demo__surface">
-							<div class="page-advance-demo__image">
+						<div class="feature-demo__set-editor">
+							<div class="feature-demo__set-preview">
 								<img
 									src="/_site/media/gif-posters/glitch/glitchytransition.webp.webp"
 									width="356"
@@ -202,12 +195,12 @@
 							<div class="speed-demo__monitor">
 								<div class="speed-demo__image">
 									<img
-										src="/_site/media/gif-posters/3d/3dmechanic.webp.webp"
+										src="/_site/media/gif-posters/3d/3dfluid.webp.webp"
 										width="360"
 										height="360"
 										loading="lazy"
 										decoding="async"
-										alt="3D mechanic animation preview"
+										alt="3D fluid"
 									/>
 								</div>
 							</div>
@@ -230,15 +223,21 @@
 						data-feature-demo="beat-sync"
 					>
 						<div class="feature-demo__panel feature-demo__beat-sync">
-							<img
-								class="feature-demo__sync-poster"
-								src="/_site/media/samples/posters/marsupilami-flow.webp"
-								width="640"
-								height="360"
-								loading="lazy"
-								decoding="async"
-								alt="Dancer in a courtyard"
-							/>
+							<picture>
+								<source
+									media="(min-width: 48rem) and (hover: hover) and (pointer: fine)"
+									srcset="/_site/media/samples/posters/marsupilami-full.webp"
+								/>
+								<img
+									class="feature-demo__sync-poster"
+									src="/_site/media/samples/posters/marsupilami-normal.webp"
+									width="320"
+									height="240"
+									loading="lazy"
+									decoding="async"
+									alt="Dancer in a courtyard"
+								/>
+							</picture>
 							<div class="feature-demo__sync-controls">
 								<p class="feature-demo__subheading">Beat Sync · Auto</p>
 							</div>
@@ -262,26 +261,26 @@
 					>
 						<div class="feature-demo__panel feature-demo__media-grid feature-demo__library-grid">
 							<img
-								src="/_site/media/gif-posters/3d/3dballs.webp.webp"
-								width="480"
-								height="480"
+								src="/_site/media/gif-posters/glitch/glitchytransition.webp.webp"
+								width="356"
+								height="200"
 								loading="lazy"
 								decoding="async"
-								alt="3D balls"
+								alt="Glitchy transition"
 							/><img
-								src="/_site/media/gif-posters/3d/3dbodies.webp.webp"
-								width="500"
-								height="500"
+								src="/_site/media/gif-posters/glitch/glitchyface.webp.webp"
+								width="321"
+								height="360"
 								loading="lazy"
 								decoding="async"
-								alt="3D bodies"
+								alt="Glitchy face"
 							/><img
-								src="/_site/media/gif-posters/3d/3dfluid.webp.webp"
-								width="500"
-								height="500"
+								src="/_site/media/gif-posters/glitch/glitchyeyes.webp.webp"
+								width="266"
+								height="200"
 								loading="lazy"
 								decoding="async"
-								alt="3D fluid"
+								alt="Glitchy eyes"
 							/>
 						</div>
 					</div>
@@ -312,8 +311,8 @@
 									<span
 										><img
 											src="/_site/media/gif-posters/3d/3dfluid.webp.webp"
-											width="500"
-											height="500"
+											width="360"
+											height="360"
 											loading="lazy"
 											decoding="async"
 											alt=""
@@ -342,34 +341,6 @@
 								aria-hidden="true"
 							></div>
 						</div>
-					</div>
-				</section>
-
-				<section
-					class="landing-feature"
-					aria-labelledby="feature-sets"
-				>
-					<div class="landing-feature__copy">
-						<h2 id="feature-sets">Create sets</h2>
-						<p>A set consist of multiple pages that can be quickly triggered or automaticly switched.</p>
-					</div>
-					<div
-						class="landing-feature__media feature-demo"
-						data-feature-demo="sets"
-					>
-						<figure class="feature-demo__set-editor">
-							<div class="feature-demo__set-preview">
-								<img
-									src="/_site/media/gif-posters/glitch/glitchytransition.webp.webp"
-									width="356"
-									height="200"
-									loading="lazy"
-									decoding="async"
-									alt="Glitchy transition"
-								/>
-							</div>
-							<figcaption class="feature-demo__set-caption">Glitch · Page 1</figcaption>
-						</figure>
 					</div>
 				</section>
 

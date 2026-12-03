@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const previewAsset =
-	/\/(?:ViewerPreview-|effects-renderer-|pixi-gif-scene-|image-decoder\.worker-|media\/gifs\/glitch\/glitchytransition\.webp)/;
+const rendererAsset = /\/(?:ViewerPreview-|effects-renderer-|pixi-gif-scene-|image-decoder\.worker-)/;
 
 test("standard demos update their own controls with the application unavailable", async ({ page }) => {
 	await page.goto("/features/");
@@ -16,20 +15,17 @@ test("standard demos update their own controls with the application unavailable"
 	const grid = library.locator(".feature-demo__library-grid");
 	await expect(grid).toHaveCSS("grid-template-columns", /^84px(?: 84px){3,}$/);
 	await expect(library.locator(".library-sidebar__section")).toHaveCSS("width", "172px");
-	await expect(grid.getByRole("button")).toHaveCount(50);
+	await expect(grid.getByRole("button")).toHaveCount(9);
 	await expect(grid).toHaveCSS("font-family", /Manrope/);
 	expect(
 		await grid.evaluate((element) => {
 			const { rowGap, gridAutoRows } = getComputedStyle(element);
-			return {
-				fitsTwoRows: element.clientHeight === 2 * parseFloat(gridAutoRows) + parseFloat(rowGap),
-				hasOverflow: element.scrollHeight > element.clientHeight,
-			};
+			return element.clientHeight === 2 * parseFloat(gridAutoRows) + parseFloat(rowGap);
 		}),
-	).toEqual({ fitsTwoRows: true, hasOverflow: true });
+	).toBe(true);
 	const firstTile = grid.getByRole("button").first();
 	const secondTile = grid.getByRole("button").nth(1);
-	await expect(firstTile.locator("source")).toHaveAttribute("srcset", /gifs\/3d\/3dballs\.webp$/);
+	await expect(firstTile.locator("source")).toHaveAttribute("srcset", /gifs\/glitch\/glitchytransition\.webp$/);
 	await expect(grid.locator("source")).toHaveCount(1);
 	await secondTile.hover();
 	await expect(secondTile.locator("source")).toHaveCount(1);
@@ -38,21 +34,25 @@ test("standard demos update their own controls with the application unavailable"
 	await animationsFolder.hover();
 	await expect(grid.locator("source")).toHaveCount(0);
 	for (const [name, count] of [
-		["Animations", 20],
-		["Glitch", 10],
-		["TV", 9],
-		["3D", 11],
+		["Animations", 3],
+		["Glitch", 3],
+		["3D", 3],
 	] as const) {
 		await library.getByRole("button", { name: `Open ${name}`, exact: true }).click();
 		await expect(grid.getByRole("button")).toHaveCount(count);
 	}
 	await animationsFolder.click();
-	const tile = library.getByRole("button", { name: "Preview adventuretime 2" });
+	const tile = library.getByRole("button", { name: "Preview adventure time 2" });
 	await tile.hover();
 	await expect(tile).toHaveAttribute("aria-pressed", "true");
 	await expect(tile.locator("source")).toHaveAttribute("srcset", /gifs\/animations\/adventuretime2\.gif$/);
 	await expect(tile.locator("img")).toHaveJSProperty("naturalHeight", 260);
 	await expect(tile.locator("img")).toHaveCSS("object-fit", "cover");
+	await tile.click();
+	await animationsFolder.hover();
+	await expect(tile).toHaveAttribute("aria-pressed", "true");
+	await tile.click();
+	await expect(tile).toHaveAttribute("aria-pressed", "false");
 
 	const layouts = await section("layouts");
 	const choices = layouts.locator(".layout-picker__choices");
@@ -73,9 +73,9 @@ test("standard demos update their own controls with the application unavailable"
 	const layoutSources = layouts.locator(".feature-demo__layout-frame source");
 	for (const [name, media] of [
 		["Full", ["3dfluid"]],
-		["Side by Side", ["3dfluid", "hand"]],
-		["Vertical Slice", ["3dfluid", "hand"]],
-		["4 Items", ["3dfluid", "hand", "3dprism", "3dballs"]],
+		["Side by Side", ["3dfluid", "3dballs"]],
+		["Vertical Slice", ["3dfluid", "3dballs"]],
+		["4 Items", ["3dfluid", "3dballs", "3dbodies", "3dfluid"]],
 	] as const) {
 		await choices.getByRole("button", { name }).click();
 		await expect(layoutSources).toHaveCount(media.length);
@@ -84,8 +84,13 @@ test("standard demos update their own controls with the application unavailable"
 		).toEqual(media.map((file) => `/_site/media/gifs/3d/${file}.webp`));
 	}
 
-	const sets = await section("sets");
-	await expect(sets.getByRole("tab")).toHaveText(["Glitch", "3D", "TV", "Animated"]);
+	const sets = await section("live-sets");
+	const liveSets = page.locator(".features-page .landing-feature").first();
+	await expect(liveSets.getByRole("heading", { name: "Live Sets", exact: true })).toBeVisible();
+	await expect(page.getByRole("heading", { name: "Create sets", exact: true })).toHaveCount(0);
+	const launchPads = liveSets.locator(".landing-feature__copy > p + #live-sets-launch-pads");
+	await expect(launchPads.locator(".page-launcher__column-number")).toHaveCount(3);
+	await expect(sets.getByRole("tab")).toHaveText(["Glitch", "3D", "Animated"]);
 	await sets.getByRole("tab", { name: "Glitch" }).press("ArrowRight");
 	await expect(sets.getByRole("tab", { name: "3D", exact: true })).toBeFocused();
 	await sets.getByRole("tab", { name: "3D", exact: true }).press("End");
@@ -93,61 +98,40 @@ test("standard demos update their own controls with the application unavailable"
 	const setPanel = sets.getByRole("tabpanel");
 	await expect(setPanel.locator(".feature-demo__set-preview")).toHaveCSS("height", "360px");
 	const animatedPages = setPanel.getByRole("navigation", { name: "Animated Pages" });
+	await expect(animatedPages.locator(":scope > *")).toHaveCount(8);
+	await expect(animatedPages.locator("span[aria-hidden='true']")).toHaveCount(6);
+	await expect(setPanel.locator("figcaption")).toHaveCount(0);
 	await expect(animatedPages.getByRole("button", { name: "Page 1", exact: true })).toHaveAttribute(
 		"aria-current",
 		"step",
 	);
 	await expect(setPanel.locator("source")).toHaveAttribute("srcset", /gifs\/animations\/adventuretime\.webp$/);
-	await expect(animatedPages.getByRole("button", { name: "Page 3" })).toBeDisabled();
-	await expect(animatedPages.locator("button:enabled")).toHaveCount(5);
-	await animatedPages.getByRole("button", { name: "Page 4" }).click();
-	await expect(setPanel.locator("figcaption")).toHaveText("Animated · Page 4");
-	await expect(setPanel.locator("source").last()).toHaveAttribute("srcset", /adventuretime2\.gif$/);
-	await expect(animatedPages.getByRole("button", { name: "Page 4" })).toHaveAttribute("aria-current", "step");
-	await expect(setPanel.locator("source")).toHaveCount(4);
-	await animatedPages.getByRole("button", { name: "Page 2" }).click();
-	await expect(setPanel.locator("source")).toHaveCount(2);
-	await sets.getByRole("tab", { name: "TV" }).click();
-	await setPanel.getByRole("button", { name: "Page 2" }).click();
-	const tvComposition = setPanel.locator('[data-placement-count="3"]');
-	await expect(tvComposition.locator("source")).toHaveCount(3);
-	await expect(tvComposition.locator("picture").first()).toHaveCSS("grid-row-start", "span 2");
+	await expect(animatedPages.getByRole("button")).toHaveCount(2);
+	const animatedPageTwo = animatedPages.getByRole("button", { name: "Page 2" });
+	await animatedPageTwo.click();
+	await expect(animatedPageTwo).toHaveAttribute("aria-current", "step");
+	await expect(setPanel.locator("source")).toHaveAttribute("srcset", /turtle1\.webp$/);
 
-	const liveMedia = await section("page-advance");
-	const launcher = page.locator('section[aria-labelledby="page-advance-heading"]');
-	await expect(launcher.locator(".page-launcher__column-number")).toHaveCount(6);
-	await expect(page.locator(".features-page .landing-feature").first().getByRole("heading").first()).toHaveText(
-		"Live Visuals",
+	await sets.getByRole("tab", { name: "Glitch" }).click();
+	await setPanel.getByRole("button", { name: "Page 3" }).click();
+	const tiles = setPanel.locator('[data-placement-count="16"] source');
+	await expect(tiles).toHaveCount(16);
+	await expect(tiles.first()).toHaveAttribute("srcset", /glitchytransition\.webp$/);
+	const tileSources = await tiles.evaluateAll((sources) => sources.map((source) => source.getAttribute("srcset")));
+	expect(new Set(tileSources).size).toBe(1);
+
+	await expect(launchPads.getByRole("button", { name: "Launch Glitch, Page 3" })).toHaveClass(
+		/page-launcher__button--live/,
 	);
-	await expect(launcher.locator("canvas")).toBeVisible();
-	await expect(
-		launcher.locator(".landing-feature__copy > p + #live-visuals-launch-pads .page-advance-demo__launcher"),
-	).toHaveCount(1);
-	await expect(liveMedia.locator(".page-advance-demo__launcher")).toHaveCount(0);
-	const livePreview = launcher.locator(".page-advance-demo__image");
-	const launchPads = launcher.locator(".page-advance-demo__launcher");
-	const previewBounds = (await livePreview.boundingBox())!;
-	const mediaBounds = (await liveMedia.boundingBox())!;
-	expect(previewBounds.width).toBeCloseTo(mediaBounds.width, 0);
-	expect(previewBounds.height).toBeGreaterThan(360);
-	expect(previewBounds.width / previewBounds.height).toBeCloseTo(4 / 3, 2);
-	await expect
-		.poll(async () => {
-			const canvas = await livePreview.locator("canvas").boundingBox();
-			return canvas ? Math.abs(canvas.width - previewBounds.width) : Number.POSITIVE_INFINITY;
-		})
-		.toBeLessThanOrEqual(1);
-	const padBounds = (await launchPads.boundingBox())!;
-	expect(padBounds.x + padBounds.width).toBeLessThanOrEqual(previewBounds.x);
-	await expect(launcher.locator("figcaption")).toHaveCount(0);
-	await expect(launcher.getByRole("form", { name: "Beat clock" })).toHaveCount(0);
-	await expect(launcher.getByRole("group", { name: "Playback controls" })).toHaveCount(0);
-	await expect(launcher.getByRole("group", { name: "Page advance timing" })).toHaveCount(0);
-	const pageMedia = page.waitForResponse((response) => response.url().endsWith("/animations/adventuretime.webp"));
-	const launchAnimated = launcher.getByRole("button", { name: "Launch Animated, Page 1" });
+	const launchAnimated = launchPads.getByRole("button", { name: "Launch Animated, Page 1" });
 	await launchAnimated.click();
 	await expect(launchAnimated).toHaveClass(/page-launcher__button--live/);
-	expect((await pageMedia).ok()).toBe(true);
+	await expect(sets.getByRole("tab", { name: "Animated" })).toHaveAttribute("aria-selected", "true");
+	await expect(animatedPages.getByRole("button", { name: "Page 1", exact: true })).toHaveAttribute("aria-current", "step");
+	await expect(setPanel.locator("source")).toHaveAttribute("srcset", /adventuretime\.webp$/);
+	const padBounds = (await launchPads.locator(".live-sets__launcher").boundingBox())!;
+	const previewBounds = (await setPanel.locator(".feature-demo__set-preview").boundingBox())!;
+	expect(padBounds.x + padBounds.width).toBeLessThanOrEqual(previewBounds.x);
 	const speed = await section("speed");
 	const speedFooter = speed.getByRole("region", { name: "Playback Control demo" });
 	await expect(speedFooter).toHaveCSS("height", "220px");
@@ -159,11 +143,11 @@ test("standard demos update their own controls with the application unavailable"
 	await expect(speedPreview.getByText("3D · Page 1")).toBeVisible();
 	const compactLauncher = speedFooter.getByRole("region", { name: "Page Launcher" });
 	const setLabels = compactLauncher.locator(".page-launcher__set-name");
-	await expect(setLabels).toHaveText(["Glitch", "3D", "TV"]);
+	await expect(setLabels).toHaveText(["Glitch", "3D", "Animated"]);
 	await expect(setLabels.first()).toHaveCSS("width", "40px");
 	await expect(compactLauncher.locator(".page-launcher__column-number")).toHaveCount(4);
-	await compactLauncher.getByRole("button", { name: "Launch TV, Page 1" }).click();
-	await expect(speedPreview.getByText("TV · Page 1")).toBeVisible();
+	await compactLauncher.getByRole("button", { name: "Launch Animated, Page 1" }).click();
+	await expect(speedPreview.getByText("Animated · Page 1")).toBeVisible();
 	const tempo = speed.getByRole("form", { name: "Beat clock" });
 	const tempoBounds = (await tempo.boundingBox())!;
 	const footerBounds = (await speedFooter.boundingBox())!;
@@ -197,8 +181,8 @@ test("standard demos update their own controls with the application unavailable"
 	const pageAdvance = speed.getByRole("group", { name: "Page advance timing" });
 	await expect(pageAdvance.getByRole("button")).toHaveText(["Stop", "1/8", "1/4", "1/2"]);
 	await pageAdvance.getByRole("button", { name: "1/4", exact: true }).click();
-	await expect(speedPreview.getByText("TV · Page 2")).toBeVisible();
-	await expect(compactLauncher.getByRole("button", { name: "Launch TV, Page 2" })).toHaveClass(
+	await expect(speedPreview.getByText("Animated · Page 2")).toBeVisible();
+	await expect(compactLauncher.getByRole("button", { name: "Launch Animated, Page 2" })).toHaveClass(
 		/page-launcher__button--live/,
 	);
 	await pageAdvance.getByRole("button", { name: "Stop page auto-advance" }).click();
@@ -249,64 +233,138 @@ test("standard demos update their own controls with the application unavailable"
 	await expect(audio.getByRole("button", { name: "Play sample" })).toBeVisible();
 });
 
-test("small Live Visuals stacks below its copy and shows stills with reduced motion", async ({ browser }) => {
+test("mobile Features previews play native images and keep the launch pads interactive", async ({ browser, baseURL }) => {
 	const context = await browser.newContext({
+		baseURL,
 		hasTouch: true,
 		isMobile: true,
-		reducedMotion: "reduce",
 		viewport: { width: 390, height: 844 },
 	});
 	try {
 		const page = await context.newPage();
 		const requests: string[] = [];
 		context.on("request", (request) => requests.push(new URL(request.url()).pathname));
-		await page.goto("http://127.0.0.1:4175/features/");
-		const live = page.locator('[data-feature-demo="page-advance"]');
+		await page.goto("/features/");
+		const mediaUrl = (path: string) => new URL(`/_site/media/${path}`, page.url()).href;
+		const live = page.locator('[data-feature-demo="live-sets"]');
 		await live.scrollIntoViewIfNeeded();
-		await expect(live.locator(".page-advance-demo__image img")).toBeVisible();
+		await expect(live.locator(".feature-demo__set-preview img")).toHaveJSProperty(
+			"currentSrc",
+			mediaUrl("gifs/glitch/glitchytransition.webp"),
+		);
 		const positions = await live.evaluate((element) => ({
 			copyBottom: element.previousElementSibling!.getBoundingClientRect().bottom,
 			viewerTop: element.getBoundingClientRect().top,
 		}));
 		expect(positions.viewerTop).toBeGreaterThanOrEqual(positions.copyBottom);
-		const mobilePreview = (await live.locator(".page-advance-demo__image").boundingBox())!;
-		const launchPads = page.locator("#live-visuals-launch-pads");
+		const mobilePreview = (await live.locator(".feature-demo__set-preview").boundingBox())!;
+		const launchPads = page.locator("#live-sets-launch-pads");
 		await expect(launchPads.getByRole("region", { name: "Page Launcher" })).toBeVisible();
 		const mobilePads = (await launchPads.boundingBox())!;
-		expect(mobilePreview.height).toBeLessThan(360);
-		expect(mobilePreview.width / mobilePreview.height).toBeCloseTo(4 / 3, 2);
+		expect(mobilePreview.height).toBe(360);
 		expect(mobilePreview.y).toBeGreaterThanOrEqual(mobilePads.y + mobilePads.height);
-		const pagePad = launchPads.getByRole("button", { name: "Launch TV, Page 2" });
+		const pagePad = launchPads.getByRole("button", { name: "Launch 3D, Page 2" });
 		await pagePad.tap();
 		await expect(pagePad).toHaveClass(/page-launcher__button--live/);
-		await expect(live.locator('[data-placement-count="3"] img')).toHaveCount(3);
-		const glitchGrid = launchPads.getByRole("button", { name: "Launch Glitch, Page 6" });
+		await expect(live.getByRole("tab", { name: "3D", exact: true })).toHaveAttribute("aria-selected", "true");
+		const pages = live.getByRole("navigation", { name: "3D Pages" });
+		await expect(pages.getByRole("button", { name: "Page 2", exact: true })).toHaveAttribute("aria-current", "step");
+		await expect(pages.locator(":scope > *")).toHaveCount(8);
+		await expect(live.locator('[data-placement-count="2"] img')).toHaveCount(2);
+		const glitchGrid = launchPads.getByRole("button", { name: "Launch Glitch, Page 3" });
 		await glitchGrid.tap();
 		await expect(glitchGrid).toHaveClass(/page-launcher__button--live/);
-		const mosaic = live.locator('[data-placement-count="24"]');
-		await expect(mosaic).toHaveCSS("grid-template-columns", /^\S+px(?: \S+px){5}$/);
+		const mosaic = live.locator('[data-placement-count="16"]');
+		await expect(mosaic).toHaveCSS("grid-template-columns", /^\S+px(?: \S+px){3}$/);
 		await expect(mosaic).toHaveCSS("grid-template-rows", /^\S+px(?: \S+px){3}$/);
 		const tiles = mosaic.locator("img");
-		await expect(tiles).toHaveCount(24);
-		const sources = await tiles.evaluateAll((images) => images.map((image) => image.getAttribute("src")));
-		expect(new Set(sources).size).toBe(2);
-		expect(sources[0]).not.toBe(sources[1]);
-		expect(sources[1]).toBe(sources[6]);
+		await expect(tiles).toHaveCount(16);
+		await expect(tiles.first()).toHaveJSProperty("naturalWidth", 356);
+		await expect(tiles.last()).toHaveJSProperty("currentSrc", mediaUrl("gifs/glitch/glitchytransition.webp"));
+		await expect(tiles.last()).toHaveAttribute("alt", "");
 		const speed = page.locator('[data-feature-demo="speed"]');
 		await speed.scrollIntoViewIfNeeded();
 		const footer = speed.getByRole("region", { name: "Playback Control demo" });
-		await expect(footer).toHaveCSS("height", "220px");
-		await expect.poll(() => footer.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+		const speedLauncher = footer.getByRole("region", { name: "Page Launcher" });
+		await speedLauncher.getByRole("button", { name: "Launch Animated, Page 1" }).tap();
+		await expect(speed.locator(".speed-demo__image img")).toHaveJSProperty(
+			"currentSrc",
+			mediaUrl("gifs/animations/adventuretime.webp"),
+		);
+		expect(await footer.evaluate((element) => element.scrollWidth === element.clientWidth)).toBe(true);
+		await expect(speed.getByRole("form", { name: "Beat clock" })).toHaveCount(0);
+		await expect(speed.getByRole("group", { name: "Playback controls" })).toHaveCount(0);
+
+		const beatSync = page.locator('[data-feature-demo="beat-sync"]');
+		await beatSync.scrollIntoViewIfNeeded();
+		const beatSyncImage = beatSync.locator(".feature-demo__sync-media img");
+		const beatOptions = beatSync.getByRole("group", { name: "Beats per GIF loop" });
+		await expect(beatOptions.getByRole("button")).toHaveText(["1/4", "1/2", "1"]);
+		await expect(beatOptions.getByRole("button", { name: "1/2", exact: true })).toHaveAttribute("aria-pressed", "true");
+		await expect(beatSyncImage).toHaveJSProperty("currentSrc", mediaUrl("samples/marsupilami-normal.webp"));
+		await expect(beatSyncImage).toHaveJSProperty("naturalWidth", 320);
+		expect(requests).not.toContain("/_site/media/samples/marsupilami-half.webp");
+		expect(requests).not.toContain("/_site/media/samples/marsupilami-double.webp");
+		for (const [label, variant] of [["1/4", "double"], ["1", "half"], ["1/2", "normal"]]) {
+			const option = beatOptions.getByRole("button", { name: label, exact: true });
+			await option.tap();
+			await expect(option).toHaveAttribute("aria-pressed", "true");
+			await expect(beatSyncImage).toHaveJSProperty("currentSrc", mediaUrl(`samples/marsupilami-${variant}.webp`));
+		}
+		expect(requests).not.toContain("/_site/media/samples/marsupilami-full.webp");
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await expect(beatSyncImage).toHaveJSProperty("currentSrc", mediaUrl("samples/posters/marsupilami-normal.webp"));
+		await beatOptions.getByRole("button", { name: "1", exact: true }).tap();
+		await expect(beatSyncImage).toHaveJSProperty("currentSrc", mediaUrl("samples/posters/marsupilami-half.webp"));
+		await page.emulateMedia({ reducedMotion: "no-preference" });
+
+		const library = page.locator('[data-feature-demo="library"]');
+		await library.scrollIntoViewIfNeeded();
+		await library.getByRole("button", { name: "Open Animations" }).tap();
+		const tile = library.getByRole("button", { name: "Preview adventure time 2" });
+		const thumbnail = tile.locator("img");
+		await expect(tile).toHaveAttribute("aria-pressed", "false");
+		await tile.tap();
+		await expect(tile).toHaveAttribute("aria-pressed", "true");
+		await expect(thumbnail).toHaveJSProperty("currentSrc", mediaUrl("gifs/animations/adventuretime2.gif"));
+		await tile.tap();
+		await expect(tile).toHaveAttribute("aria-pressed", "false");
+		await expect(thumbnail).toHaveJSProperty("currentSrc", mediaUrl("gif-posters/animations/adventuretime2.gif.webp"));
+
 		const effects = page.locator('[data-feature-demo="effects"]');
 		await effects.scrollIntoViewIfNeeded();
-		await effects
-			.getByRole("group", { name: "Effect presets" })
-			.getByRole("button", { name: "4", exact: true })
-			.tap();
-		await expect(effects.locator(".feature-demo__timeline-step--saved")).toHaveCount(17);
-		await expect(effects.locator("canvas")).toHaveCount(0);
-		await expect(live.locator("canvas")).toHaveCount(0);
-		expect(requests.filter((path) => previewAsset.test(path))).toEqual([]);
+		await expect(effects.locator(".feature-demo__effect-media img")).toHaveJSProperty(
+			"currentSrc",
+			mediaUrl("samples/A-AP-page-2.webp"),
+		);
+		await expect(effects.getByRole("group", { name: "Effect presets" })).toHaveCount(0);
+
+		const frames = page.locator('[data-feature-demo="frames"]');
+		await frames.scrollIntoViewIfNeeded();
+		const preview = frames.locator(".feature-demo__frame-preview");
+		const previewImage = preview.locator("img");
+		const loopUrl = mediaUrl("gifs/animations/adventuretime2.gif");
+		await expect(previewImage).toHaveJSProperty("currentSrc", loopUrl);
+		expect(requests.filter((path) => path.includes("/frames/adventuretime2/"))).toEqual([]);
+		const inspector = frames.getByRole("region", { name: "Item Inspector" });
+		const strip = inspector.getByRole("group", { name: "Included GIF frames" });
+		await expect(strip.getByRole("button")).toHaveCount(16);
+		const first = strip.getByRole("button", { name: "Frames 1–1", exact: true });
+		const second = strip.getByRole("button", { name: "Frames 2–2", exact: true });
+		await first.tap();
+		await expect(first).toHaveAttribute("aria-pressed", "false");
+		await expect(previewImage).toHaveJSProperty("currentSrc", mediaUrl("frames/adventuretime2/frame-00.webp"));
+		await second.tap();
+		await expect(second).toHaveAttribute("aria-pressed", "false");
+		await expect(previewImage).toHaveJSProperty("currentSrc", mediaUrl("frames/adventuretime2/frame-01.webp"));
+		await preview.tap();
+		await expect(previewImage).toHaveJSProperty("currentSrc", loopUrl);
+		await expect(inspector.locator(".panel__header-value")).toHaveText("14 / 16");
+		await first.tap();
+		await expect(first).toHaveAttribute("aria-pressed", "true");
+		await expect(previewImage).toHaveJSProperty("currentSrc", mediaUrl("frames/adventuretime2/frame-00.webp"));
+		await expect(page.locator(".played-viewer-monitor")).toHaveCount(0);
+		expect(requests.filter((path) => rendererAsset.test(path))).toEqual([]);
 	} finally {
 		await context.close();
 	}
@@ -325,9 +383,9 @@ async function controlDemoTime(page: Page) {
 		page.evaluate((detail) => window.dispatchEvent(new CustomEvent("test-demo-time", { detail })), time);
 }
 
-test("Beat Sync changes the duration of the rendered loop", async ({ page }) => {
+test("Desktop Beat Sync changes the duration of the full Marsupilami loop", async ({ page }) => {
 	const setTime = await controlDemoTime(page);
-	const clip = page.waitForResponse((response) => response.url().endsWith("/samples/marsupilami-flow.gif"));
+	const clip = page.waitForResponse((response) => response.url().endsWith("/samples/marsupilami-full.webp"));
 	await page.goto("/features/");
 	const sync = page.locator('[data-feature-demo="beat-sync"]');
 	await sync.scrollIntoViewIfNeeded();
@@ -349,6 +407,7 @@ test("Beat Sync changes the duration of the rendered loop", async ({ page }) => 
 	const select = (name: string) => sync.getByRole("button", { name, exact: true }).click();
 	await select("1/2");
 	await setTime(70);
+	await expect.poll(async () => (await sampleFrame())[0]).toBeGreaterThan(2_000);
 	const first = await sampleFrame();
 	await setTime(170);
 	await expect.poll(sampleFrame).not.toBe(first);

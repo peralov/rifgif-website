@@ -20,6 +20,7 @@ defineProps<{ page: DemoPage; animated: boolean }>();
 			v-for="(item, index) in page.items"
 			:key="`${item.id}-${index}`"
 			:media="item"
+			:alt="index > 0 && item.id === page.items[0].id ? '' : undefined"
 			:animated="animated"
 		/>
 	</div>
