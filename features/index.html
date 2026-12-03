@@ -439,14 +439,20 @@
 					>
 						<div class="feature-demo__panel feature-demo__export">
 							<div class="feature-demo__export-preview">
-								<img
-									src="/_site/media/gif-posters/3d/3dfluid.webp.webp"
-									width="240"
-									height="240"
-									loading="lazy"
-									decoding="async"
-									alt="3D fluid sample"
-								/>
+								<picture class="feature-demo__image">
+									<source
+										media="(prefers-reduced-motion: no-preference)"
+										srcset="/_site/media/gifs/3d/3dfluid.webp"
+									/>
+									<img
+										src="/_site/media/gif-posters/3d/3dfluid.webp.webp"
+										width="240"
+										height="240"
+										loading="lazy"
+										decoding="async"
+										alt="3D fluid sample"
+									/>
+								</picture>
 							</div>
 							<div class="feature-demo__export-menu">
 								<div class="feature-demo__export-menu-group">
@@ -459,6 +465,24 @@
 								</div>
 							</div>
 						</div>
+					</div>
+				</section>
+				<section
+					class="landing-feature"
+					aria-labelledby="feature-youtube-extension"
+				>
+					<div class="landing-feature__copy">
+						<h2 id="feature-youtube-extension">YouTube Extension</h2>
+						<p>
+							Turn a moment from your favorite YouTube video into a GIF. Set the
+							start and end points right in the YouTube player, then loop the clip to preview it
+							before exporting.
+						</p>
+						<a
+							class="landing__text-link"
+							href="https://github.com/peralov/rifgif-youtube-extension"
+							>View the extension on GitHub <span aria-hidden="true">↗</span></a
+						>
 					</div>
 				</section>
 			</section>

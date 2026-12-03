@@ -98,6 +98,7 @@ watch(rendering, (active, _previous, onCleanup) => {
 			<DemoImage
 				alt=""
 				:media="sample"
+				animated
 			/>
 		</button>
 		<div
