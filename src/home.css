@@ -2,6 +2,12 @@
 	padding-block: var(--landing-page-heading-inset);
 }
 
+@media (max-width: 760px) {
+	.home-hero {
+		padding-block-end: calc(var(--landing-page-heading-inset) * 0.7);
+	}
+}
+
 .home-hero__layout {
 	display: grid;
 	gap: clamp(1.5rem, 3vw, 3.5rem);

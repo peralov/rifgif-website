@@ -452,12 +452,13 @@
 	background: var(--color-surface);
 }
 
-.feature-demo__sync-controls--mobile .option-button-group {
+.feature-demo .feature-demo__sync-controls--mobile .option-button-group {
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.feature-demo__sync-controls--mobile .option-button-group .control-group__control {
-	min-height: 44px;
+.feature-demo .feature-demo__sync-controls--mobile .control-group__control {
+	height: 32px;
+	min-height: 32px;
 }
 
 @container (min-width: 31rem) {
@@ -557,7 +558,7 @@
 
 .feature-demo__analyser {
 	display: grid;
-	gap: 2px;
+
 }
 
 .feature-demo .audio-frequency-panel__chart {

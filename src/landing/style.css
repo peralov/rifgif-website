@@ -384,6 +384,9 @@ code {
 .landing-feature__copy > p {
 	margin: 0;
 }
+.landing-feature__copy > p + .landing__text-link {
+	margin-block-start: 2rem;
+}
 .landing-feature__media {
 	min-width: 0;
 }
@@ -550,7 +553,17 @@ code {
 	}
 	.landing-section {
 		display: block;
-		padding-block: 5rem;
+		padding-block: 3.5rem;
+	}
+	.landing-controls {
+		padding-block-end: 4rem;
+	}
+	.landing-controls__intro {
+		margin-block-end: 2.75rem;
+	}
+	.landing-feature + .landing-feature {
+		margin-block-start: 3.5rem;
+		padding-block-start: 3.5rem;
 	}
 	.landing-section__heading {
 		margin-bottom: 2.5rem;
