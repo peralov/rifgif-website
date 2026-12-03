@@ -23,13 +23,14 @@
 
 @media (min-width: 52rem) {
 	.home-hero__layout {
-		grid-template-columns: minmax(12rem, 1fr) minmax(0, 4fr);
+		grid-template-columns: minmax(30rem, 1fr) minmax(0, 4fr);
 	}
 }
 
 .home-studio {
 	border: var(--line);
 	background: var(--color-surface);
+	max-width: 800px;
 }
 
 .home-studio__preview {
@@ -90,13 +91,15 @@
 	border: 0;
 }
 
-.home-studio__deck > .feature-demo__effects .feature-demo__timeline-row {
-	grid-template-columns: 3.125rem clamp(0.75rem, 3cqw, 1.5rem) repeat(16, minmax(0, 1fr));
-	column-gap: 1px;
+@media (min-width: 768px) and (not (pointer: coarse)) {
+	.home-studio__deck > .feature-demo__effects .feature-demo__timeline-row {
+		grid-template-columns: 3.125rem clamp(0.75rem, 3cqw, 1.5rem) repeat(16, minmax(0, 1fr));
+		column-gap: 1px;
+	}
 }
 
 @container (min-width: 30rem) {
-	.home-studio__deck {
+	.home-studio__deck:has(> .playback-panel) {
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 	}
 
@@ -106,8 +109,8 @@
 }
 
 @container (min-width: 55rem) {
-	.home-studio__deck {
-		grid-template-columns: 15rem 15.75rem minmax(0, 1fr);
+	.home-studio__deck:has(> .playback-panel) {
+		grid-template-columns: 15rem 10.75rem minmax(0, 1fr);
 	}
 
 	.home-studio__deck > .feature-demo__effects {

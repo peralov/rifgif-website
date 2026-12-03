@@ -66,12 +66,17 @@ a:hover:not(:disabled) {
 	background: var(--color-accent-highlight);
 	box-shadow: 0 0 0 0.25rem rgb(73 224 148 / 10%);
 }
-.landing__lead {
-	margin: 0 0 2.5rem;
-	color: var(--color-text-highlight);
+.landing__lead,
+.landing-hero__summary,
+.landing-feature__copy > p,
+.landing-section__body > p {
+	color: color-mix(in srgb, var(--color-text-highlight) 95%, var(--color-canvas));
 	font-size: clamp(1.15rem, 1.7vw, 1.5rem);
 	line-height: 1.55;
-	letter-spacing: -0.025em;
+	letter-spacing: normal;
+}
+.landing__lead {
+	margin: 0 0 2.5rem;
 }
 .landing__button {
 	display: inline-flex;
@@ -153,16 +158,13 @@ code {
 .landing-header__nav {
 	display: flex;
 	align-items: center;
-	gap: clamp(1.2rem, 3vw, 3.3rem);
 	margin-left: auto;
 }
-.landing-header__nav a,
-.landing-header__studio {
-	font: 500 0.73rem var(--font-mono);
-	letter-spacing: 0.03em;
-}
 .landing-header__nav a {
+	padding: 0.75rem 1rem;
 	color: var(--color-text-secondary);
+	font: 500 1rem/1.25 var(--font-sans);
+	text-align: center;
 }
 .landing-header__nav a:hover:not(:disabled) {
 	color: var(--color-text-highlight);
@@ -174,6 +176,8 @@ code {
 	border: var(--line-strong);
 	padding: 0.7rem 0.9rem;
 	color: var(--color-text-highlight);
+	font: 500 0.73rem var(--font-mono);
+	letter-spacing: 0.03em;
 }
 .landing-header__studio:hover:not(:disabled) {
 	border-color: var(--color-accent);
@@ -194,17 +198,12 @@ code {
 }
 .landing-hero h1 em,
 .landing-section h2 em,
-.landing-share h2 em,
 .landing-controls h2 em {
 	color: var(--color-accent-highlight);
 	font-style: normal;
 }
 .landing-hero__summary {
 	max-width: 25rem;
-	margin: 0 0 0.4rem;
-	color: var(--color-text-secondary);
-	font-size: clamp(1.05rem, 1.45vw, 1.35rem);
-	line-height: 1.58;
 }
 
 .landing-hero__visual {
@@ -270,7 +269,6 @@ code {
 	align-self: start;
 }
 .landing-section h2,
-.landing-share h2,
 .landing-controls h2 {
 	margin: 0;
 	color: var(--color-text-highlight);
@@ -278,11 +276,8 @@ code {
 	line-height: 1.06;
 	letter-spacing: -0.025em;
 }
-.landing-section__body > p:not(.landing__lead),
-.landing-share__body p {
-	color: var(--color-text-secondary);
-	font-size: clamp(1.02rem, 1.3vw, 1.18rem);
-	line-height: 1.8;
+.landing-section__body > p:first-child {
+	margin-top: 0;
 }
 .landing-section__body > p + p {
 	margin-top: 1.4rem;
@@ -386,11 +381,8 @@ code {
 	line-height: 1.15;
 	letter-spacing: -0.015em;
 }
-.landing-feature__copy > p:last-child {
+.landing-feature__copy > p {
 	margin: 0;
-	color: var(--color-text-secondary);
-	font-size: 1.05rem;
-	line-height: 1.7;
 }
 .landing-feature__media {
 	min-width: 0;
@@ -429,10 +421,6 @@ code {
 .landing-shot--effects {
 	width: min(100%, 400px);
 }
-.landing-section__body--story p:first-child {
-	margin-top: 0;
-	color: var(--color-text-highlight);
-}
 .landing-use {
 	display: grid;
 	grid-template-columns: 2rem 1fr;
@@ -447,25 +435,10 @@ code {
 	color: var(--color-accent-highlight);
 	font: 0.68rem var(--font-mono);
 }
-.landing-share {
-	padding-block: clamp(5rem, 9vw, 9rem);
-	border-block: var(--line);
-	background: #112119;
-}
-.landing-share__inner {
-	display: grid;
-	grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
-	gap: clamp(3rem, 8vw, 8rem);
-}
-.landing-share__body p:first-child {
-	margin-top: 0;
-	color: var(--color-text-highlight);
-}
-.landing-share__body .landing__text-link {
+.landing-section--export .landing__text-link {
 	margin-top: 1.5rem;
 }
 .landing-shot--export {
-	grid-column: 2;
 	width: min(100%, 550px);
 	margin-top: 1rem;
 }
@@ -537,6 +510,11 @@ code {
 	}
 }
 @media (max-width: 760px) {
+	:is(.landing-header__studio, .landing__button, .landing__text-link) {
+		min-inline-size: 32px;
+		min-block-size: 32px;
+	}
+
 	.landing__container {
 		width: min(100% - 2rem, 1420px);
 	}
@@ -548,19 +526,17 @@ code {
 	}
 	.landing-header__nav {
 		order: 3;
-		justify-content: space-between;
 		width: 100%;
 		margin: 0.5rem 0 0;
-		padding-block: 0.7rem 0.85rem;
 		border-top: var(--line);
+	}
+	.landing-header__nav a {
+		flex: 1;
+		padding-inline: 0.75rem;
 	}
 	.landing-hero__identity {
 		display: block;
 		padding-block: 3.5rem 2.5rem;
-	}
-	.landing-hero__summary {
-		margin: 1.5rem 0 0;
-		font-size: 1.08rem;
 	}
 	.landing-hero__action-bar {
 		display: block;
@@ -580,15 +556,8 @@ code {
 		margin-bottom: 2.5rem;
 	}
 	.landing-section h2,
-	.landing-share h2,
 	.landing-controls h2 {
 		font-size: clamp(2.7rem, 9vw, 4.8rem);
-	}
-	.landing-share__inner {
-		display: block;
-	}
-	.landing-share__body {
-		margin-top: 2.5rem;
 	}
 	.landing-shot--export {
 		margin-top: 2.5rem;

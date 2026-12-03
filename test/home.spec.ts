@@ -10,7 +10,7 @@ test("Home offers a playable Studio preview with the controls below it", async (
 		});
 	});
 	await page.goto("/");
-	await expect(page.getByRole("heading", { name: "GIF to the beat" })).toBeVisible();
+	await expect(page.getByRole("heading", { name: "RifGif Studio" })).toBeVisible();
 	await expect(page.getByText("WHY I MADE IT")).toHaveCount(0);
 	await expect(page.getByText("EXPORT AND SHARE")).toHaveCount(0);
 	await expect(page.getByText("THE ROADMAP")).toHaveCount(0);
@@ -39,11 +39,11 @@ test("Home offers a playable Studio preview with the controls below it", async (
 	await stop.click();
 	await expect(stop).toHaveAttribute("aria-pressed", "true");
 	await playback.getByRole("button", { name: "Normal" }).click();
-	const tvPage = launcher.getByRole("button", { name: "Launch TV, Page 1" });
-	await tvPage.click();
-	await expect(tvPage).toHaveClass(/page-launcher__button--live/);
+	const glitchPage = launcher.getByRole("button", { name: "Launch Glitch, Page 1" });
+	await glitchPage.click();
+	await expect(glitchPage).toHaveClass(/page-launcher__button--live/);
 	await playback.getByRole("button", { name: "1/2", exact: true }).click();
-	await expect(launcher.getByRole("button", { name: "Launch TV, Page 2" })).toHaveClass(
+	await expect(launcher.getByRole("button", { name: "Launch Glitch, Page 2" })).toHaveClass(
 		/page-launcher__button--live/,
 	);
 	await playback.getByRole("button", { name: "Stop page auto-advance" }).click();
@@ -65,14 +65,26 @@ test("Home reflows the demo on phones and links to the About page", async ({ pag
 	const playback = studio.getByRole("region", { name: "Playback and page advance controls" });
 	const launcher = studio.getByRole("region", { name: "Page Launcher" });
 	await expect(launcher).toBeVisible();
-	await expect(preview.locator("img")).toBeVisible();
+	const image = preview.locator("img");
+	const mediaUrl = (path: string) => new URL(`/_site/media/${path}`, page.url()).href;
+	await expect(image).toHaveJSProperty("currentSrc", mediaUrl("gif-posters/glitch/glitchytransition.webp.webp"));
+	await expect(playback).toHaveCount(0);
+	await expect(studio.getByRole("form", { name: "Beat clock" })).toHaveCount(0);
+	await expect(studio.getByRole("group", { name: "Effect presets" })).toHaveCount(0);
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await expect(image).toHaveJSProperty("currentSrc", mediaUrl("gifs/glitch/glitchytransition.webp"));
+	await launcher.getByRole("button", { name: "Launch Animated, Page 2" }).click();
+	await expect(preview.locator("img").first()).toHaveJSProperty(
+		"currentSrc",
+		mediaUrl("gifs/animations/turtle1.webp"),
+	);
+	await expect(preview.locator("canvas")).toHaveCount(0);
 	expect((await preview.boundingBox())!.height).toBeLessThan(480);
-	expect((await playback.boundingBox())!.y).toBeLessThan((await launcher.boundingBox())!.y);
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 
 	await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "About" }).click();
 	await expect(page).toHaveURL("/about/");
-	await expect(page.getByRole("heading", { level: 1, name: "About RifGif" })).toBeVisible();
+	await expect(page.getByRole("heading", { level: 1, name: "What is RifGif?" })).toBeVisible();
 	for (const id of ["about", "share", "roadmap"]) {
 		await expect(page.locator(`#${id}`).getByRole("heading", { level: 2 })).toBeVisible();
 	}

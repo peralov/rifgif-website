@@ -69,14 +69,30 @@
 				<a
 					class="landing-header__studio"
 					href="%VITE_WEBSITE_STUDIO_URL%"
-					>Open Studio <span aria-hidden="true">↗</span></a
+					>Open RifGif <span aria-hidden="true">↗</span></a
 				>
 			</div>
 		</header>
 		<main id="main">
-			<div class="about-intro landing__container">
-				<h1 class="landing-page-title">About RifGif</h1>
-			</div>
+			<section
+				id="what-is-rifgif"
+				class="landing-section about-intro landing__container"
+				aria-labelledby="overview-title"
+			>
+				<div class="landing-section__heading">
+					<h1 id="overview-title" class="landing-page-title">What is <em>RifGif</em>?</h1>
+				</div>
+				<div class="landing-section__body">
+					<p>
+						RifGif is a browser-based tool for turning GIFs and animated WebP into beat-synced visuals.
+						Build Sets of Pages, arrange clips into layouts, and choose how many beats each loop lasts.
+					</p>
+					<p>
+						During a performance, use Studio to launch Pages, change the tempo, and trigger effects.
+						Open the Viewer in a separate window for a projector or second screen.
+					</p>
+				</div>
+			</section>
 			<section
 				id="about"
 				class="landing-section landing-section--story landing__container"
@@ -86,7 +102,7 @@
 					<p class="landing__eyebrow">WHY I MADE IT</p>
 					<h2 id="story-title">It was supposed <br />to take a day.</h2>
 				</div>
-				<div class="landing-section__body landing-section__body--story">
+				<div class="landing-section__body">
 					<p>
 						While looking for a new job in a market being reshaped by AI, I went back to an old personal
 						project. I decided to rebuild it with AI as an experiment, just for fun. I thought it would take
@@ -103,29 +119,27 @@
 			</section>
 			<section
 				id="share"
-				class="landing-share"
+				class="landing-section landing-section--export landing__container"
 				aria-labelledby="share-title"
 			>
-				<div class="landing-share__inner landing__container">
-					<div>
-						<p class="landing__eyebrow">EXPORT AND SHARE</p>
-						<h2 id="share-title">Export .rifgif <br /><em>and share it.</em></h2>
-					</div>
-					<div class="landing-share__body">
-						<p>
-							When your Project is ready, export it as a <code>.rifgif</code> archive. It keeps your Sets,
-							Pages, and imported media together in one file you can back up or send to someone else.
-						</p>
-						<p>
-							They can import the archive into their own Studio to play it or keep building. Share the
-							file wherever you normally share files.
-						</p>
-						<a
-							class="landing__text-link"
-							href="%VITE_WEBSITE_STUDIO_URL%"
-							>Open Studio <span aria-hidden="true">↗</span></a
-						>
-					</div>
+				<div class="landing-section__heading">
+					<p class="landing__eyebrow">EXPORT AND SHARE</p>
+					<h2 id="share-title">Export .rifgif <br /><em>and share it.</em></h2>
+				</div>
+				<div class="landing-section__body">
+					<p>
+						When your Project is ready, export it as a <code>.rifgif</code> archive. It keeps your Sets,
+						Pages, and imported media together in one file you can back up or send to someone else.
+					</p>
+					<p>
+						They can import the archive into their own Studio to play it or keep building. Share the
+						file wherever you normally share files.
+					</p>
+					<a
+						class="landing__text-link"
+						href="%VITE_WEBSITE_STUDIO_URL%"
+						>Open RifGif <span aria-hidden="true">↗</span></a
+					>
 					<figure class="landing-shot landing-shot--export">
 						<img
 							src="/_site/img/screenshots/project-export-dialog.png"
