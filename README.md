@@ -32,3 +32,7 @@ The website uses the sibling app path `../rifgif` for its source and type config
 - `npm run smoke` checks website and application routing together with Docker. Build the application first and set `RIFGIF_APP_ROOT` if needed.
 
 The GitHub Actions workflow checks out the application repository alongside this one. If that repository is private, configure `RIFGIF_APP_READ_TOKEN` as a read-only repository secret. Set the `RIFGIF_APP_REF` Actions variable to a commit SHA to pin the app source used by CI; otherwise it builds against the app repository's default branch.
+
+## Versioning
+
+The current website version is `0.10.0`. Versioning is managed independently from RifGif Studio; see [VERSIONING.md](VERSIONING.md) for the release rules.
