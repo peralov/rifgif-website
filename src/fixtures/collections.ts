@@ -42,7 +42,7 @@ export const threeD = collection("3d", "3D", 360, 360, {
 	runner: ["running", "Iridescent runner"],
 });
 
-export const animations = collection("animations", "Animations", 480, 288, {
+export const animations = collection("animations", "Cartoons", 480, 288, {
 	finn: ["adventuretime", "Adventure Time"],
 	jake: ["adventuretime2", "Adventure Time 2"],
 	shades: ["turtle1", "Ninja Turtles in sunglasses"],
@@ -70,7 +70,7 @@ export const flicker = collection("flicker", "Flicker", 320, 180, {
 	blocks: ["FlicKit3_100", "Alternating blocks of grey"],
 });
 
-export const tv = collection("tv", "TV", 360, 216, {
+export const tv = collection("tv", "The office", 360, 216, {
 	friends: ["friends", "Friends cheering"],
 	dance: ["giphy", "Man dancing in a suit"],
 	grimace: ["office", "Dwight grimacing"],

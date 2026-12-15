@@ -9,7 +9,7 @@ import { useDemoPlayback } from "./useDemoPlayback";
 
 const ViewerPreview = defineAsyncComponent(() => import("./ViewerPreview.vue"));
 const media = [effectsMedia];
-const clock = { bpm: 120, originAt: Date.now() };
+const clock = { bpm: 90, originAt: Date.now() };
 const host = useTemplateRef("host");
 const { canUseViewer, running, animateImage } = useDemoPlayback(host);
 const effectsPlayback = shallowRef<ViewerEffectsPlayback>();

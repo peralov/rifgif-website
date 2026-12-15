@@ -80,7 +80,7 @@ watch(rendering, (active, _previous, onCleanup) => {
 		if (restoreFocus) {
 			void focusControl(".animation-export-progress button");
 		}
-	}, 120);
+	}, 90);
 	onCleanup(() => window.clearInterval(timer));
 });
 </script>

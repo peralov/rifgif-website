@@ -233,7 +233,7 @@ test("standard demos update their own controls with the application unavailable"
 	expect((await audio.locator(".audio-band-chart__fill").first().boundingBox())?.height).toBeGreaterThan(0);
 	await audio.getByRole("button", { name: /^Sub,/ }).click();
 	await expect(audio).toContainText("3 bands");
-	await expect(audio.locator(".feature-demo__estimate")).toHaveText("120 BPM");
+	await expect(audio.locator(".feature-demo__estimate")).toHaveText("90 BPM");
 	await audio.getByRole("button", { name: "Pause sample" }).click();
 	await expect(audio.getByRole("button", { name: "Play sample" })).toBeVisible();
 });
@@ -479,8 +479,8 @@ test("Desktop Beat Sync changes the duration of the full Marsupilami loop", asyn
 		})
 		.toBe(true);
 	const shortLoopFrame = await readRenderedFrame(canvas);
-	// Half a bar lasts one second at the demo's 120 BPM.
-	await setTime(1_000);
+	// Half a bar lasts one second at the demo's 90 BPM.
+	await setTime(750);
 	await expect.poll(() => readRenderedFrame(canvas)).toBe(firstFrame);
 	await setTime(1_170);
 	await expect.poll(() => readRenderedFrame(canvas)).toBe(shortLoopFrame);

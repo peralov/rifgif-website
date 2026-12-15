@@ -86,7 +86,7 @@ test("Home offers a playable Studio preview with the controls below it", async (
 	await expect(glitchPage).toHaveClass(/page-launcher__button--held/);
 	await expect(advance).toHaveAttribute("aria-pressed", "true");
 	// Hold through a full advance interval at 120 BPM.
-	await page.waitForTimeout(1_100);
+	await page.waitForTimeout(825);
 	await expect(launcher.locator(".page-launcher__button--live, .page-launcher__button--queued")).toHaveCount(0);
 	await page.mouse.up();
 	await expect(nextGlitchPage).toHaveClass(/page-launcher__button--live/);

@@ -16,7 +16,6 @@ const { canAnimate, canUseViewer, running, animateImage } = useDemoPlayback(stud
 const effectsPlayback = shallowRef<ViewerEffectsPlayback>();
 const viewerReady = shallowRef(false);
 const openingPages = demoSets
-	.filter(({ id }) => id === "glitch" || id === "flicker")
 	.flatMap((set) => set.pages.map((page) => ({ set, page })));
 const opening = openingPages[Math.floor(Math.random() * openingPages.length)]!;
 const openingIndex = opening.set.pages.indexOf(opening.page);

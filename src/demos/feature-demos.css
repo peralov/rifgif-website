@@ -290,7 +290,7 @@
 	--font-mono: var(--font-sans);
 	width: fit-content;
 	max-width: 100%;
-	margin-block-start: 1rem;
+	margin-block-start: 2rem;
 	border: var(--line);
 	padding: 0.875rem 1rem;
 	overflow-x: auto;
@@ -359,7 +359,7 @@
 }
 
 .feature-demo__set-preview {
-	aspect-ratio: 4 / 3;
+	aspect-ratio: 16 / 9;
 	overflow: hidden;
 	background: var(--color-canvas);
 }

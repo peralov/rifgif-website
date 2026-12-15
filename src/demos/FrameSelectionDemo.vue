@@ -10,7 +10,7 @@ const ViewerPreview = defineAsyncComponent(() => import("./ViewerPreview.vue"));
 const sample = animations.media.jake;
 const media = [sample];
 const frameCount = 16;
-const clock = { bpm: 120, originAt: Date.now() };
+const clock = { bpm: 90, originAt: Date.now() };
 const host = useTemplateRef("host");
 const { inView, canAnimate, canUseViewer, animateImage } = useDemoPlayback(host);
 

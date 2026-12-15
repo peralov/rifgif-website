@@ -1,4 +1,4 @@
-// Rebuild native previews at 120 BPM using the same clip timelines as Studio.
+// Rebuild native previews at 90 BPM using the same clip timelines as Studio.
 // Requires ImageMagick 7 and FFmpeg with libwebp_anim.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";

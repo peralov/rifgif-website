@@ -83,7 +83,7 @@ const sourceSets = [
 	},
 	{
 		id: animations.id,
-		label: "Animated",
+		label: animations.label,
 		pages: [
 			page(1, top, doubleSpeed(cartoons.group), cartoons.donatello, doubleSpeed(cartoons.shades)),
 			page(2, stack, cartoons.rooftop, cartoons.duel),

@@ -77,6 +77,7 @@ a:hover:not(:disabled) {
 .landing__button--primary {
 	background: var(--color-accent);
 	color: var(--color-text-inverse);
+	margin-block-start: clamp(0.5rem, calc(2.5vw - 1rem), 1.5rem);
 }
 .landing__button--primary:hover:not(:disabled) {
 	background: var(--color-accent-highlight);
@@ -112,8 +113,11 @@ code {
 
 .landing-header {
 	position: relative;
-	z-index: 2;
+	z-index: 100;
 	border-bottom: var(--line);
+	position: sticky;
+	top: 0;
+	background: var(--color-bg);
 }
 .landing-header__inner {
 	min-height: 5rem;
@@ -163,10 +167,6 @@ code {
 }
 .landing-header__studio:hover:not(:disabled) {
 	border-color: var(--color-accent);
-}
-
-.landing-hero {
-	border-bottom: var(--line);
 }
 .landing-hero__identity {
 	display: grid;
@@ -243,6 +243,10 @@ code {
 	grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
 	gap: clamp(3rem, 8vw, 8rem);
 	padding-block: clamp(6rem, 10vw, 11rem);
+
+	&:not(:first-child) {
+		border-top: var(--line);
+	}
 }
 .landing-section__heading {
 	align-self: start;
@@ -251,7 +255,7 @@ code {
 .landing-controls h2 {
 	margin: 0;
 	color: var(--color-text-highlight);
-	font-size: clamp(2.6rem, 5.3vw, 5.7rem);
+	font-size: clamp(2.2rem, 5.3vw, 4.8rem);
 	line-height: 1.06;
 	letter-spacing: -0.025em;
 }
@@ -266,7 +270,6 @@ code {
 	list-style: none;
 	margin: 0 0 2rem;
 	padding: 0;
-	border-top: var(--line);
 }
 .landing-steps li,
 .landing-roadmap li {
@@ -424,9 +427,6 @@ code {
 	width: min(100%, 550px);
 	margin-top: 1rem;
 }
-.landing-section--roadmap {
-	border-bottom: var(--line);
-}
 .landing-roadmap li {
 	grid-template-columns: 4rem 1fr;
 }
@@ -498,7 +498,7 @@ code {
 	}
 
 	.landing__container {
-		width: min(100% - 2rem, 1420px);
+		width: min(100% - 4rem, 1420px);
 	}
 	.landing-header__inner {
 		min-height: 4.3rem;

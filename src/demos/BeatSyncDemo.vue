@@ -17,7 +17,7 @@ const ViewerPreview = defineAsyncComponent(() => import("./ViewerPreview.vue"));
 const host = useTemplateRef("host");
 const { canUseViewer, running, animateImage } = useDemoPlayback(host);
 const media = [beatSyncMedia];
-const clock = { bpm: 120, originAt: Date.now() };
+const clock = { bpm: 90, originAt: Date.now() };
 const desktopValue = shallowRef<GifPlaybackBeats | undefined>(8);
 const mobilePreview = shallowRef<(typeof beatSyncMobilePreviews)[number]>(beatSyncMobilePreviews[1]);
 const value = computed(() => (canUseViewer.value ? desktopValue.value : mobilePreview.value.value));

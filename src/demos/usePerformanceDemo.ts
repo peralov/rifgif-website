@@ -27,7 +27,7 @@ export function usePerformanceDemo(
 	const page = computed(() => active.value.page);
 	const target = computed(() => ({ projectSetId: set.value.id, pageId: page.value.id }));
 	const layout = computed(() => page.value.layout);
-	const clock = shallowRef<BeatClock>({ bpm: 120, originAt: Date.now() });
+	const clock = shallowRef<BeatClock>({ bpm: 90, originAt: Date.now() });
 	const mediaPlayback = shallowRef(createMediaPlaybackClock(clock.value.originAt, clock.value));
 	const playing = computed(() => mediaPlayback.value.playing);
 	const allowedPageAdvanceBeats = [0.5, 1, 2] as const;
