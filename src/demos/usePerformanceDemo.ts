@@ -1,6 +1,6 @@
 import { computed, provide, shallowRef, watch, type Ref } from "vue";
 
-import { createDemoLauncherRows, type DemoSet } from "../fixtures/page-advance";
+import { createDemoLauncherRows, type DemoPage, type DemoSet } from "../fixtures/page-advance";
 import { DEFAULT_DEMO_LOOP_BEATS } from "../fixtures/playback";
 import {
 	createMediaPlaybackClock,
@@ -14,9 +14,15 @@ import {
 	type StudioShortcutHandlers,
 } from "../studio-ui/page-advance";
 
-export function usePerformanceDemo(sets: readonly DemoSet[], initialSet: DemoSet, running: Readonly<Ref<boolean>>) {
+type AdvanceBeats = Exclude<PageAdvanceBeatSync, "instant">;
+
+export function usePerformanceDemo(
+	sets: readonly DemoSet[],
+	initial: { set: DemoSet; page?: DemoPage; advanceBeats?: AdvanceBeats },
+	running: Readonly<Ref<boolean>>,
+) {
 	const rows = createDemoLauncherRows(sets);
-	const active = shallowRef({ set: initialSet, page: initialSet.pages[0] });
+	const active = shallowRef({ set: initial.set, page: initial.page ?? initial.set.pages[0] });
 	const set = computed(() => active.value.set);
 	const page = computed(() => active.value.page);
 	const target = computed(() => ({ projectSetId: set.value.id, pageId: page.value.id }));
@@ -25,10 +31,16 @@ export function usePerformanceDemo(sets: readonly DemoSet[], initialSet: DemoSet
 	const mediaPlayback = shallowRef(createMediaPlaybackClock(clock.value.originAt, clock.value));
 	const playing = computed(() => mediaPlayback.value.playing);
 	const allowedPageAdvanceBeats = [0.5, 1, 2] as const;
-	const advanceBeats = shallowRef<Exclude<PageAdvanceBeatSync, "instant"> | null>(null);
+	const advanceBeats = shallowRef<AdvanceBeats | null>(initial.advanceBeats ?? null);
+	const heldLaunchId = shallowRef<string>();
 
 	const upcoming = computed(() => {
-		if (!running.value || !playing.value || advanceBeats.value === null || set.value.pages.length < 2) {
+		if (
+			!running.value ||
+			heldLaunchId.value !== undefined ||
+			advanceBeats.value === null ||
+			set.value.pages.length < 2
+		) {
 			return null;
 		}
 		const nextPage = set.value.pages[set.value.pages.indexOf(page.value) + 1] ?? set.value.pages[0];
@@ -69,12 +81,18 @@ export function usePerformanceDemo(sets: readonly DemoSet[], initialSet: DemoSet
 		advanceBeats.value = beats === "instant" ? null : beats;
 	}
 
-	function launch({ projectSetId, pageId }: { projectSetId: string; pageId: string }): void {
+	function launch({ projectSetId, pageId, gestureId }: { projectSetId: string; pageId: string; gestureId?: string }): void {
 		const set = sets.find(({ id }) => id === projectSetId);
 		const page = set?.pages.find(({ id }) => id === pageId);
-		if (set && page && active.value.page !== page) {
+		if (!set || !page) return;
+		if (gestureId !== undefined) heldLaunchId.value = gestureId;
+		if (active.value.page !== page) {
 			active.value = { set, page };
 		}
+	}
+
+	function releaseLaunch(gestureId: string): void {
+		if (heldLaunchId.value === gestureId) heldLaunchId.value = undefined;
 	}
 
 	watch(
@@ -91,6 +109,7 @@ export function usePerformanceDemo(sets: readonly DemoSet[], initialSet: DemoSet
 			);
 			onCleanup(() => window.clearTimeout(timer));
 		},
+		{ immediate: true },
 	);
 
 	return {
@@ -109,6 +128,7 @@ export function usePerformanceDemo(sets: readonly DemoSet[], initialSet: DemoSet
 		updatePlayback,
 		updatePageAdvance,
 		launch,
+		releaseLaunch,
 		handleTempoKey: (event: KeyboardEvent) => shortcuts?.keydown?.(event),
 	};
 }

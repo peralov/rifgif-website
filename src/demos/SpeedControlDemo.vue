@@ -27,8 +27,9 @@ const {
 	updatePlayback,
 	updatePageAdvance,
 	launch,
+	releaseLaunch,
 	handleTempoKey,
-} = usePerformanceDemo(demoSets, demoSets[1], running);
+} = usePerformanceDemo(demoSets, { set: demoSets[1] }, running);
 </script>
 
 <template>
@@ -82,6 +83,7 @@ const {
 					pulse-pending
 					:editor-target="null"
 					@launch="launch"
+					@release="releaseLaunch"
 					@open-for-editing="launch"
 				/>
 			</div>

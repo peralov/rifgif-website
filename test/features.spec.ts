@@ -317,6 +317,7 @@ test("mobile Features previews play native images and keep the launch pads inter
 		const mobilePreview = (await live.locator(".feature-demo__set-preview").boundingBox())!;
 		const launchPads = page.locator("#live-sets-launch-pads");
 		await expect(launchPads.getByRole("region", { name: "Page Launcher" })).toBeVisible();
+		await expect(launchPads.locator(".page-launcher__column-header")).toBeVisible();
 		const mobilePads = (await launchPads.boundingBox())!;
 		expect(mobilePreview.height).toBeCloseTo(mobilePreview.width * 0.75, 0);
 		expect(mobilePreview.y).toBeGreaterThanOrEqual(mobilePads.y + mobilePads.height);
@@ -340,6 +341,7 @@ test("mobile Features previews play native images and keep the launch pads inter
 		await speed.scrollIntoViewIfNeeded();
 		const footer = speed.getByRole("region", { name: "Playback Control demo" });
 		const speedLauncher = footer.getByRole("region", { name: "Page Launcher" });
+		await expect(speedLauncher.locator(".page-launcher__column-header")).toBeVisible();
 		await speedLauncher.getByRole("button", { name: "Launch Animated, Page 1", exact: true }).tap();
 		await expect(speed.locator(".speed-demo__image img").first()).toHaveJSProperty(
 			"currentSrc",
@@ -522,7 +524,7 @@ test("Effects follows Tempo estimation and applies Flash to one looping animatio
 	await expect(canvas).toHaveCSS("filter", "none");
 	await effects
 		.getByRole("group", { name: "Effect presets" })
-		.getByRole("button", { name: "2", exact: true })
+		.getByRole("button", { name: "FX2", exact: true })
 		.click();
 	await expect(effects.locator(".feature-demo__timeline-step--saved")).toHaveCount(4);
 	await setTime(525);
@@ -542,9 +544,9 @@ test("Effects follows Tempo estimation and applies Flash to one looping animatio
 		await expect(timeline.getByRole("button", { name: `Fire ${effect}` })).toBeEnabled();
 	}
 	const presets = effects.getByRole("group", { name: "Effect presets" });
-	await presets.getByRole("button", { name: "1", exact: true }).click();
+	await presets.getByRole("button", { name: "FX1", exact: true }).click();
 	await timeline.getByRole("button", { name: "Fire flash" }).click();
-	await setTime(1_025);
+	await setTime(650);
 	await expect(canvas).toHaveCSS("filter", "contrast(0.25) brightness(1.6)");
 	await setTime(1_100);
 	await expect(canvas).toHaveCSS("filter", "none");
@@ -552,22 +554,26 @@ test("Effects follows Tempo estimation and applies Flash to one looping animatio
 	await flashTrigger.hover();
 	await page.mouse.down();
 	await expect(flashTrigger).toHaveAttribute("aria-pressed", "true");
-	await setTime(1_525);
+	await setTime(1_150);
 	await expect(canvas).toHaveCSS("filter", "contrast(0.25) brightness(1.6)");
-	await setTime(1_650);
+	await setTime(1_200);
 	await expect(canvas).toHaveCSS("filter", "none");
-	await setTime(2_025);
-	await expect(canvas).toHaveCSS("filter", "contrast(0.25) brightness(1.6)");
+	for (const time of [1_275, 1_400, 1_525, 1_650, 1_775, 1_900, 2_025]) {
+		await setTime(time);
+		await expect(canvas).toHaveCSS("filter", "contrast(0.25) brightness(1.6)");
+	}
 	await page.mouse.move(0, 0);
 	await page.mouse.up();
 	await expect(flashTrigger).toHaveAttribute("aria-pressed", "false");
+	await setTime(2_150);
+	await expect(canvas).toHaveCSS("filter", "none");
 	await setTime(2_525);
 	await expect(canvas).toHaveCSS("filter", "none");
 
 	await flashTrigger.focus();
 	await page.keyboard.down("Space");
 	await expect(flashTrigger).toHaveAttribute("aria-pressed", "true");
-	await setTime(3_025);
+	await setTime(2_650);
 	await expect(canvas).toHaveCSS("filter", "contrast(0.25) brightness(1.6)");
 	await page.keyboard.up("Space");
 	await expect(flashTrigger).toHaveAttribute("aria-pressed", "false");
@@ -601,9 +607,9 @@ test("Effects follows Tempo estimation and applies Flash to one looping animatio
 	const moshStep = timeline.getByRole("button", { name: "mosh, step 2", exact: true });
 	await moshStep.click();
 	await expect(moshStep).toHaveAttribute("aria-pressed", "true");
-	await presets.getByRole("button", { name: "4", exact: true }).click();
+	await presets.getByRole("button", { name: "FX4", exact: true }).click();
 	await expect(effects.locator(".feature-demo__timeline-step--saved")).toHaveCount(17);
-	await presets.getByRole("button", { name: "1", exact: true }).click();
+	await presets.getByRole("button", { name: "FX1", exact: true }).click();
 	await expect(moshStep).toHaveAttribute("aria-pressed", "true");
 
 	await page.setViewportSize({ width: 390, height: 844 });

@@ -2,10 +2,11 @@ import "@/features/effects/ui/effect-controls.css";
 
 export { useEffectHold } from "@/features/effects/model/useEffectHold";
 export { useEffectTimelinePaint } from "@/features/effects/model/useEffectTimelinePaint";
-export { default as EffectPresetPanel } from "@/features/effects/ui/EffectPresetPanel.vue";
+export { default as OptionButtonGroup } from "@/shared/ui/OptionButtonGroup.vue";
 export { VIEWER_EFFECTS, type BeatClock, type ViewerEffectType } from "@/shared/config/visual-config";
 export {
 	getEffectTick,
+	isViewerEffectPresetId,
 	paintViewerEffectSteps,
 	getViewerEffectStepIndex,
 	setViewerEffectCues,

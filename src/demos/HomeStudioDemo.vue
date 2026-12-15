@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineAsyncComponent, shallowRef, useTemplateRef } from "vue";
+import { computed, defineAsyncComponent, shallowRef, useTemplateRef } from "vue";
 
 import { demoSets } from "../fixtures/page-advance";
 import type { ViewerEffectsPlayback } from "../studio-ui/effects";
@@ -8,11 +8,25 @@ import DemoPagePreview from "./DemoPagePreview.vue";
 import EffectsTimelinePanel from "./EffectsTimelinePanel.vue";
 import { useDemoPlayback } from "./useDemoPlayback";
 import { usePerformanceDemo } from "./usePerformanceDemo";
+import { useSetImagePreload } from "./useSetImagePreload";
 
 const ViewerPreview = defineAsyncComponent(() => import("./ViewerPreview.vue"));
 const studio = useTemplateRef("studio");
 const { canAnimate, canUseViewer, running, animateImage } = useDemoPlayback(studio);
 const effectsPlayback = shallowRef<ViewerEffectsPlayback>();
+const viewerReady = shallowRef(false);
+const openingPages = demoSets
+	.filter(({ id }) => id === "glitch" || id === "flicker")
+	.flatMap((set) => set.pages.map((page) => ({ set, page })));
+const opening = openingPages[Math.floor(Math.random() * openingPages.length)]!;
+const openingIndex = opening.set.pages.indexOf(opening.page);
+const preloadPages = [
+	...opening.set.pages.slice(openingIndex + 1),
+	...opening.set.pages.slice(0, openingIndex + 1),
+	...demoSets.filter((set) => set !== opening.set).flatMap((set) => set.pages),
+];
+useSetImagePreload(preloadPages, canUseViewer, canAnimate);
+
 const {
 	rows,
 	page,
@@ -28,8 +42,9 @@ const {
 	updatePlayback,
 	updatePageAdvance,
 	launch,
+	releaseLaunch,
 	handleTempoKey,
-} = usePerformanceDemo(demoSets, demoSets[0], running);
+} = usePerformanceDemo(demoSets, { ...opening, advanceBeats: 2 }, computed(() => running.value && viewerReady.value));
 </script>
 
 <template>
@@ -38,7 +53,11 @@ const {
 		class="home-studio"
 	>
 		<div class="home-studio__preview">
-			<Suspense v-if="running">
+			<Suspense
+				v-if="running"
+				@pending="viewerReady = false"
+				@resolve="viewerReady = true"
+			>
 				<ViewerPreview
 					aspect-ratio="4:3"
 					:media="page.items"
@@ -106,11 +125,13 @@ const {
 					pulse-pending
 					:editor-target="null"
 					@launch="launch"
+					@release="releaseLaunch"
 					@open-for-editing="launch"
 				/>
 			</div>
 			<EffectsTimelinePanel
 				v-if="canUseViewer"
+				odd-steps-only
 				:clock="clock"
 				:running="running"
 				@playback="effectsPlayback = $event"
