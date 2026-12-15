@@ -1,4 +1,4 @@
-import { createUnitGridPlacements, type Layout, type LayoutAspectRatio } from "../studio-ui/layouts";
+import { createUnitGridPlacements, type Layout, type LayoutAspectRatio } from "@/entities/layout/layout";
 
 // Geometry for development. Replace the examples with saved Layouts chosen by the Author.
 function grid(name: string, id: string, aspectRatio: LayoutAspectRatio, columns: number, rows: number): Layout {

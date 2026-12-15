@@ -5,6 +5,7 @@ import { demoSets } from "../fixtures/page-advance";
 import type { ViewerEffectsPlayback } from "../studio-ui/effects";
 import { BeatClockControls, PageLauncherPanel, PlaybackPanel } from "../studio-ui/page-advance";
 import DemoPagePreview from "./DemoPagePreview.vue";
+import MobilePlaybackDemo from "./MobilePlaybackDemo.vue";
 import EffectsTimelinePanel from "./EffectsTimelinePanel.vue";
 import { useDemoPlayback } from "./useDemoPlayback";
 import { usePerformanceDemo } from "./usePerformanceDemo";
@@ -12,7 +13,7 @@ import { useSetImagePreload } from "./useSetImagePreload";
 
 const ViewerPreview = defineAsyncComponent(() => import("./ViewerPreview.vue"));
 const studio = useTemplateRef("studio");
-const { canAnimate, canUseViewer, running, animateImage } = useDemoPlayback(studio);
+const { canAnimate, canUseViewer, running } = useDemoPlayback(studio);
 const effectsPlayback = shallowRef<ViewerEffectsPlayback>();
 const viewerReady = shallowRef(false);
 const openingPages = demoSets
@@ -28,6 +29,7 @@ useSetImagePreload(preloadPages, canUseViewer, canAnimate);
 
 const {
 	rows,
+	set,
 	page,
 	target,
 	pendingTarget,
@@ -51,7 +53,8 @@ const {
 		ref="studio"
 		class="home-studio"
 	>
-		<div class="home-studio__preview">
+		<MobilePlaybackDemo v-if="!canUseViewer" :set="set" :page="page" />
+		<div v-else class="home-studio__preview">
 			<Suspense
 				v-if="running"
 				@pending="viewerReady = false"
@@ -76,7 +79,7 @@ const {
 			<DemoPagePreview
 				v-else
 				:page="page"
-				:animated="animateImage"
+				:animated="false"
 			/>
 		</div>
 		<div

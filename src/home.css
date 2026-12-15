@@ -1,13 +1,3 @@
-.home-hero {
-	padding-block: var(--landing-page-heading-inset);
-}
-
-@media (max-width: 760px) {
-	.home-hero {
-		padding-block-end: calc(var(--landing-page-heading-inset) * 0.7);
-	}
-}
-
 .home-hero__layout {
 	display: grid;
 	align-items: start;

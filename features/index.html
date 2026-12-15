@@ -108,11 +108,11 @@
 					href="/"
 					aria-label="RifGif home"
 					><img
-						src="/_site/img/rifgif_logo_v2.svg"
-						width="30"
-						height="30"
+						src="/_site/img/rifgif_logo_horizontal_inverse.svg"
+						width="138"
+						height="24"
 						alt=""
-					/><span>rifgif<span class="landing-header__brand-period">.com</span></span></a
+					/></a
 				>
 				<nav
 					class="landing-header__nav"
@@ -139,10 +139,7 @@
 				aria-labelledby="features-title"
 			>
 				<div class="landing-controls__intro">
-					<h1
-						id="features-title"
-						class="landing-page-title"
-					>
+					<h1 id="features-title" class="landing-page-title">
 						<em>RifGif</em> Features
 					</h1>
 				</div>
@@ -156,7 +153,6 @@
 							Create sets that can hold hundreds of gifs arranged in different layouts. Add new media while
 							performing and use the launch controls to trigger changes in the projected viewer.
 						</p>
-						<div id="live-sets-launch-pads"></div>
 					</div>
 					<div
 						class="landing-feature__media feature-demo"
@@ -371,8 +367,8 @@
 					<div class="landing-feature__copy">
 						<h2 id="feature-effects">Effects timeline</h2>
 						<p>
-							It's like a sequencer for effects. Fire them live or add keyframes to trigger on beat. Use
-							the 4 presets to quickly switch between effects.
+							Switch between four presets to see how flashes, freezes, stutters, braking, and mosh effects
+							change a loop in time with the beat.
 						</p>
 					</div>
 					<div
@@ -495,12 +491,49 @@
 						/>
 					</figure>
 				</section>
+				<section
+					id="share"
+					class="landing-feature"
+					aria-labelledby="share-title"
+				>
+					<div class="landing-feature__copy">
+						<h2 id="share-title">Save a .rifgif</h2>
+						<p>
+							When your Project is ready, export it as a <code>.rifgif</code> archive. It keeps your Sets, Pages, and imported media together in one file you can back up or send to someone else.
+						</p>
+						<a
+							class="landing__text-link"
+							href="%VITE_WEBSITE_STUDIO_URL%"
+							>Open RifGif <span aria-hidden="true">↗</span></a
+						>
+					</div>
+					<figure class="landing-feature__media landing-shot">
+						<img
+							src="/_site/img/screenshots/project-export-dialog.png"
+							width="958"
+							height="530"
+							loading="lazy"
+							decoding="async"
+							alt="Project export dialog for saving a RifGif Project archive"
+						/>
+						<figcaption>
+							<span>A Project you can keep or pass along</span
+							><a
+								href="/_site/img/screenshots/project-export-dialog.png"
+								target="_blank"
+								rel="noopener"
+								aria-label="View Project export screenshot full size"
+								>View full size ↗</a
+							>
+						</figcaption>
+					</figure>
+				</section>
 			</section>
 		</main>
 		<footer class="landing-footer">
 			<div class="landing-footer__inner landing__container">
 				<a
-					class="landing-header__brand"
+					class="landing-footer__brand"
 					href="/"
 					aria-label="RifGif home"
 					><img
@@ -510,7 +543,10 @@
 						alt=""
 					/><span>rifgif<span class="landing-header__brand-period">.com</span></span></a
 				>
-				<p>Made by Filip Peralov.</p>
+				<p class="landing-footer__credit">
+					Made by Filip Peralov.
+					<a href="mailto:fperalov@gmail.com">Get in touch</a>
+				</p>
 				<div>
 					<a href="#main">Back to top ↑</a>
 				</div>

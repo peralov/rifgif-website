@@ -12,7 +12,7 @@ test("Home offers a playable Studio preview with the controls below it", async (
 		});
 	});
 	await page.goto("/");
-	const heading = page.getByRole("heading", { level: 1, name: "RifGif", exact: true });
+	const heading = page.getByRole("heading", { level: 1, name: "What is RifGif", exact: true });
 	await expect(heading).toBeVisible();
 	await expect(page.getByText("WHAT IT DOES", { exact: true })).toHaveCount(0);
 
@@ -22,7 +22,7 @@ test("Home offers a playable Studio preview with the controls below it", async (
 	expect(studioBox.y).toBe(headingBox.y);
 	expect(studioBox.x).toBeGreaterThan(headingBox.x + headingBox.width);
 	const preview = studio.locator(".home-studio__preview");
-	await expect(preview).toHaveCSS("height", "480px");
+	await expect(preview).toHaveCSS("height", "360px");
 	const canvas = preview.locator("canvas");
 	await expect(canvas).toBeVisible();
 
@@ -85,8 +85,9 @@ test("Home offers a playable Studio preview with the controls below it", async (
 	await page.mouse.down();
 	await expect(glitchPage).toHaveClass(/page-launcher__button--held/);
 	await expect(advance).toHaveAttribute("aria-pressed", "true");
-	// Hold through a full advance interval at 120 BPM.
-	await page.waitForTimeout(825);
+	// The half-bar advance takes two beats at 90 BPM.
+	await page.waitForTimeout(1_400);
+	await expect(glitchPage).toHaveClass(/page-launcher__button--held/);
 	await expect(launcher.locator(".page-launcher__button--live, .page-launcher__button--queued")).toHaveCount(0);
 	await page.mouse.up();
 	await expect(nextGlitchPage).toHaveClass(/page-launcher__button--live/);
@@ -119,60 +120,37 @@ test("Home offers a playable Studio preview with the controls below it", async (
 test("Home reflows the demo on phones and links to the About page", async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.addInitScript(() => {
-		Math.random = () => 0.99;
-	});
-	const backgroundImages = new Set<string>();
-	page.on("request", (request) => {
-		if (request.resourceType() === "fetch") backgroundImages.add(new URL(request.url()).pathname);
-	});
 	await page.goto("/");
 	const studio = page.locator('[data-feature-demo="home-studio"]');
-	const preview = studio.locator(".home-studio__preview");
-	const playback = studio.getByRole("region", { name: "Playback and page advance controls" });
+	const preview = studio.getByRole("region", { name: "Mobile playback preview" });
+	const video = preview.locator("video");
+	const playback = preview.getByRole("group", { name: "Playback controls" });
 	const launcher = studio.getByRole("region", { name: "Page Launcher" });
-	await expect(launcher).toBeVisible();
-	await expect(launcher.locator(".page-launcher__column-header")).toBeVisible();
-	await expect(launcher.locator(".page-launcher__column-number")).toHaveText(["1", "", "", "", "5"]);
-	const pads = launcher.getByRole("button");
-	await expect(pads).toHaveCount(22);
-	await expect(pads.first()).toHaveCSS("width", "32px");
-	await expect(pads.first()).toHaveCSS("height", "32px");
-	expect(await pads.first().evaluate((pad) => getComputedStyle(pad, "::before").content)).toBe("none");
-	const image = preview.locator("img");
-	const mediaUrl = (path: string) => new URL(`/_site/media/${path}`, page.url()).href;
-	await expect(image).toHaveJSProperty("currentSrc", mediaUrl("scenes/oscilloscope-poster.webp"));
-	await expect(launcher.getByRole("button", { name: "Launch Flicker, Page 4", exact: true })).toHaveClass(
-		/page-launcher__button--live/,
-	);
-	await expect.poll(() => backgroundImages.has("/_site/media/scenes/glitch-pulse-poster.webp")).toBe(true);
-	await expect(playback).toHaveCount(0);
+	await expect(launcher.getByRole("button")).toHaveCount(22);
+	await expect(video).toHaveJSProperty("paused", true);
+	await expect(playback.getByRole("button", { name: "Stop", exact: true })).toHaveAttribute("aria-pressed", "true");
+	await launcher.getByRole("button", { name: "Launch Glitch, Page 1", exact: true }).click();
+	await expect(video).toHaveAttribute("src", "/_site/media/previews/glitch-1.mp4");
+	await expect(video).toHaveAttribute("poster", "/_site/media/previews/glitch-1.webp");
 	await expect(studio.getByRole("form", { name: "Beat clock" })).toHaveCount(0);
 	await expect(studio.getByRole("group", { name: "Effect presets" })).toHaveCount(0);
-	await launcher.getByRole("button", { name: "Launch Glitch, Page 1", exact: true }).click();
 	await page.emulateMedia({ reducedMotion: "no-preference" });
-	await expect(image).toHaveJSProperty("currentSrc", mediaUrl("gifs/glitch/glitchytransition.webp"));
-	await launcher.getByRole("button", { name: "Launch Animated, Page 1", exact: true }).click();
-	await expect(preview.locator("img").first()).toHaveJSProperty(
-		"currentSrc",
-		mediaUrl("gifs/animations/batman2.webp"),
-	);
+	await playback.getByRole("button", { name: "Play", exact: true }).click();
+	await expect(video).toHaveJSProperty("paused", false);
 	await launcher.getByRole("button", { name: "Launch Flicker, Page 4", exact: true }).click();
-	await expect(preview.locator('[data-placement-count="288"] img')).toHaveCount(1);
-	await expect(image).toHaveJSProperty("currentSrc", mediaUrl("scenes/oscilloscope.webp"));
-	await page.emulateMedia({ reducedMotion: "reduce" });
-	await expect(image).toHaveJSProperty("currentSrc", mediaUrl("scenes/oscilloscope-poster.webp"));
+	await expect(video).toHaveAttribute("src", "/_site/media/previews/flicker-4.mp4");
+	await expect(video).toHaveJSProperty("paused", false);
 	await expect(preview.locator("canvas")).toHaveCount(0);
-	expect((await preview.boundingBox())!.height).toBeLessThan(480);
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 
 	await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "About" }).click();
 	await expect(page).toHaveURL("/about/");
-	await expect(page.getByRole("heading", { level: 1, name: "What is RifGif?" })).toBeVisible();
-	for (const label of ["WHY I MADE IT", "EXPORT AND SHARE", "THE ROADMAP"]) {
-		await expect(page.getByText(label, { exact: true })).toHaveCount(0);
-	}
-	for (const id of ["about", "share", "roadmap"]) {
-		await expect(page.locator(`#${id}`).getByRole("heading", { level: 2 })).toBeVisible();
-	}
+	await expect(page.getByRole("heading", { level: 1, name: "About RifGif" })).toBeVisible();
+	await expect(page.locator("#what-is-rifgif, #share")).toHaveCount(0);
+	const collaboration = page.locator("#collaborate");
+	await expect(collaboration.getByRole("heading", { level: 1, name: "Let's collaborate" })).toBeVisible();
+	await expect(collaboration.getByRole("link", { name: "Send me an email" })).toHaveAttribute(
+		"href",
+		"mailto:fperalov@gmail.com?subject=RifGif%20collaboration",
+	);
 });

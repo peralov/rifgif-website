@@ -29,8 +29,6 @@
 	--color-error: #df6a68;
 
 	--font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-	--font-mono:
-		"Roboto Mono Variable", "Roboto Mono", ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
 	--text-meta: 0.75rem;
 	--text-ui: 0.75rem;
 	--text-control: 0.75rem;

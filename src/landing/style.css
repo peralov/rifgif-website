@@ -1,5 +1,9 @@
 @import "../shared/styles/tokens.css";
 
+:root {
+	--landing-section-padding: clamp(2.5rem, 6.25vw, 5.625rem);
+}
+
 * {
 	box-sizing: border-box;
 }
@@ -126,20 +130,14 @@ code {
 	justify-content: space-between;
 	gap: 2rem;
 }
-.landing-header__brand {
+.landing-header__brand,
+.landing-footer__brand {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.7rem;
-	color: var(--color-text-highlight);
-	font-size: 1.4rem;
-	font-weight: 800;
-	letter-spacing: -0.025em;
 }
-.landing-header__brand img {
+.landing-header__brand img,
+.landing-footer__brand img {
 	image-rendering: pixelated;
-}
-.landing-header__brand-period {
-	color: var(--color-accent-highlight);
 }
 .landing-header__nav {
 	display: flex;
@@ -147,7 +145,7 @@ code {
 	margin-left: auto;
 }
 .landing-header__nav a {
-	padding: 0.75rem 1rem;
+	padding: 1.4rem 1rem;
 	color: var(--color-text-secondary);
 	font: 500 1rem/1.25 var(--font-sans);
 	text-align: center;
@@ -162,7 +160,6 @@ code {
 	border: var(--line-strong);
 	padding: 0.7rem 0.9rem;
 	color: var(--color-text-highlight);
-	font: 500 0.73rem var(--font-mono);
 	letter-spacing: 0.03em;
 }
 .landing-header__studio:hover:not(:disabled) {
@@ -207,7 +204,7 @@ code {
 	gap: 1rem;
 	padding-top: 0.7rem;
 	color: var(--color-text-muted);
-	font: 0.63rem/1.6 var(--font-mono);
+	font-size: 0.63rem/1.6;
 }
 .landing-hero__screenshot figcaption a {
 	color: var(--color-text-secondary);
@@ -231,18 +228,24 @@ code {
 	margin: 0;
 	padding: 1.2rem 1.5rem;
 	color: var(--color-text-secondary);
-	font: 0.72rem var(--font-mono);
+	font-size: 0.72rem;
 	letter-spacing: 0.03em;
 }
 .landing-hero__action-bar .landing__button {
 	width: min(36%, 25rem);
 	border-left: 1px solid var(--color-accent-highlight);
 }
+.home-hero,
+.landing-section,
+.landing-controls__intro,
+.landing-feature {
+	padding-block: var(--landing-section-padding);
+}
+
 .landing-section {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
 	gap: clamp(3rem, 8vw, 8rem);
-	padding-block: clamp(6rem, 10vw, 11rem);
 
 	&:not(:first-child) {
 		border-top: var(--line);
@@ -282,7 +285,7 @@ code {
 .landing-steps__number,
 .landing-roadmap li > span {
 	color: var(--color-accent-highlight);
-	font: 0.7rem var(--font-mono);
+	font-size: 0.9rem;
 	letter-spacing: 0.08em;
 }
 .landing-steps h3,
@@ -293,14 +296,6 @@ code {
 	font-size: 1.13rem;
 	font-weight: 700;
 	letter-spacing: -0.01em;
-}
-.landing-steps p,
-.landing-roadmap p,
-.landing-use p {
-	margin: 0;
-	color: var(--color-text-secondary);
-	font-size: 0.92rem;
-	line-height: 1.6;
 }
 
 .landing-shot {
@@ -324,7 +319,7 @@ code {
 	align-items: baseline;
 	padding-top: 0.8rem;
 	color: var(--color-text-secondary);
-	font: 0.68rem/1.5 var(--font-mono);
+	font-size: 0.68rem/1.5;
 }
 .landing-shot figcaption span {
 	color: var(--color-accent-highlight);
@@ -336,21 +331,12 @@ code {
 .landing-shot figcaption a:hover:not(:disabled) {
 	color: var(--color-accent-highlight);
 }
-.landing-controls {
-	padding-block: clamp(6rem, 10vw, 11rem);
-	border-top: var(--line);
-}
-.landing-controls__intro {
-	margin-bottom: clamp(4rem, 8vw, 7rem);
-}
 .landing-feature {
 	display: grid;
 	grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
 	gap: clamp(2.5rem, 7vw, 7rem);
 }
 .landing-feature + .landing-feature {
-	margin-top: clamp(5rem, 9vw, 9rem);
-	padding-top: clamp(5rem, 9vw, 9rem);
 	border-top: var(--line);
 }
 .landing-feature__copy {
@@ -418,14 +404,7 @@ code {
 }
 .landing-use > span {
 	color: var(--color-accent-highlight);
-	font: 0.68rem var(--font-mono);
-}
-.landing-section--export .landing__text-link {
-	margin-top: 1.5rem;
-}
-.landing-shot--export {
-	width: min(100%, 550px);
-	margin-top: 1rem;
+	font: 0.68rem;
 }
 .landing-roadmap li {
 	grid-template-columns: 4rem 1fr;
@@ -457,10 +436,13 @@ code {
 	max-width: 37rem;
 	margin: 2rem 0 0;
 	color: var(--color-text-muted);
-	font: 0.72rem/1.7 var(--font-mono);
+	font-size: 0.72rem/1.7;
 }
 .landing-footer {
 	border-top: var(--line);
+}
+.landing-footer__brand {
+	gap: 0.5rem;
 }
 .landing-footer__inner {
 	display: flex;
@@ -468,16 +450,24 @@ code {
 	gap: 2rem;
 	min-height: 7rem;
 }
-.landing-footer__inner p {
+.landing-footer__credit {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.75rem;
 	margin: 0 auto 0 1rem;
 	color: var(--color-text-muted);
-	font-size: 0.8rem;
+	font-size: 0.9rem;
+}
+.landing-footer__credit a {
+	color: var(--color-accent-highlight);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
 }
 .landing-footer__inner > div {
 	display: flex;
 	gap: 1.6rem;
 	color: var(--color-text-secondary);
-	font: 0.7rem var(--font-mono);
+	font: 0.7rem;
 }
 
 @media (max-width: 1100px) {
@@ -532,17 +522,6 @@ code {
 	}
 	.landing-section {
 		display: block;
-		padding-block: 3.5rem;
-	}
-	.landing-controls {
-		padding-block-end: 4rem;
-	}
-	.landing-controls__intro {
-		margin-block-end: 2.75rem;
-	}
-	.landing-feature + .landing-feature {
-		margin-block-start: 3.5rem;
-		padding-block-start: 3.5rem;
 	}
 	.landing-section__heading {
 		margin-bottom: 2.5rem;
@@ -551,9 +530,6 @@ code {
 	.landing-controls h2 {
 		font-size: clamp(2.7rem, 9vw, 4.8rem);
 	}
-	.landing-shot--export {
-		margin-top: 2.5rem;
-	}
 	.landing-closing__actions {
 		flex-wrap: wrap;
 	}
@@ -561,7 +537,7 @@ code {
 		flex-wrap: wrap;
 		padding-block: 2rem;
 	}
-	.landing-footer__inner p {
+	.landing-footer__credit {
 		margin-left: auto;
 	}
 	.landing-footer__inner > div {
@@ -569,12 +545,9 @@ code {
 	}
 }
 @media (max-width: 480px) {
-	.landing-header__brand {
-		font-size: 1.25rem;
-	}
 	.landing-header__brand img {
-		width: 25px;
-		height: 25px;
+		width: 115px;
+		height: auto;
 	}
 	.landing-header__studio {
 		padding: 0.55rem 0.6rem;
@@ -613,7 +586,7 @@ code {
 		flex-direction: column;
 		gap: 1rem;
 	}
-	.landing-footer__inner p {
+	.landing-footer__credit {
 		margin: 0;
 	}
 	.landing-footer__inner > div {
@@ -630,4 +603,8 @@ code {
 	.landing__button--primary:hover:not(:disabled) {
 		transform: none;
 	}
+}
+
+.landing-section .landing-section__story-title {
+	font-size: clamp(1.6rem, 3vw, 2.4rem);
 }

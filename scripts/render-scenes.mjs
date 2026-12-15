@@ -1,5 +1,5 @@
-// Rebuild native previews at 90 BPM using the same clip timelines as Studio.
-// Requires ImageMagick 7 and FFmpeg with libwebp_anim.
+// Rebuild native scene previews or run with --playback to bake 90 BPM mobile loops.
+// Requires ImageMagick 7 and FFmpeg with libwebp_anim and libx264.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -19,10 +19,11 @@ const { createFrameTimeline, getFrameIndexAtTime, getPlaybackTypeTimeMs } = awai
 );
 const { createLayoutViewportDrawCells } = await studioModule("entities/layout/viewport-geometry");
 const { PIXI_ACTIVE_PLAYBACK_PROFILE_LIMIT } = await studioModule("viewer/config/pixi.config");
-const { module: scenes } = await runnerImport("./src/fixtures/scenes.ts");
 const fps = 24;
-const framesPerBeat = fps / 2;
-mkdirSync("public/_site/media/scenes", { recursive: true });
+const playback = process.argv.includes("--playback");
+const framesPerBeat = playback ? fps * 60 / 90 : fps / 2;
+const directory = playback ? "/_site/media/previews" : "/_site/media/scenes";
+mkdirSync("public" + directory, { recursive: true });
 
 function decode(url, width, height) {
 	const file = "public" + decodeURIComponent(url);
@@ -43,7 +44,7 @@ function decode(url, width, height) {
 function render({ preview, layout, items, timing }) {
 	const { width, height } = preview;
 	const size = width + "x" + height;
-	const frameCount = Math.max(...timing.map((t) => t.beats)) * framesPerBeat;
+	const frameCount = Math.round(Math.max(...timing.map((t) => t.beats)) * framesPerBeat);
 	const output = Buffer.alloc(width * height * 3 * frameCount);
 	const cache = new Map();
 	const cells = createLayoutViewportDrawCells(width, height, layout);
@@ -81,12 +82,9 @@ function render({ preview, layout, items, timing }) {
 			String(fps),
 			"-i",
 			"-",
-			"-c:v",
-			"libwebp_anim",
-			"-quality",
-			"70",
-			"-loop",
-			"0",
+			...(playback
+				? ["-c:v", "libx264", "-crf", "24", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
+				: ["-c:v", "libwebp_anim", "-quality", "70", "-loop", "0"]),
 			"public" + preview.url,
 		],
 		{ input: output },
@@ -115,8 +113,27 @@ function validateProfiles({ items, timing, layout }) {
 	}
 }
 
-const selected = process.argv.slice(2);
-for (const scene of Object.values(scenes).flat()) {
-	validateProfiles(scene);
-	if (!selected.length || selected.includes(scene.preview.id)) render(scene);
+const selected = process.argv.slice(2).filter((argument) => argument !== "--playback");
+if (playback) {
+	const { module: { demoSets } } = await runnerImport("./src/fixtures/page-advance.ts", {
+		resolve: { alias: { "@": src } },
+	});
+	const { module: { DEFAULT_DEMO_LOOP_BEATS } } = await runnerImport("./src/fixtures/playback.ts");
+	for (const set of demoSets) {
+		for (const page of set.pages) {
+			const id = `${set.id}-${page.number}`;
+			if (selected.length && !selected.includes(id)) continue;
+			render({
+				...page,
+				preview: { id, width: 320, height: 240, url: `${directory}/${id}.mp4`, poster: `${directory}/${id}.webp` },
+				timing: page.timing ?? page.items.map(() => ({ beats: DEFAULT_DEMO_LOOP_BEATS, type: "normal" })),
+			});
+		}
+	}
+} else {
+	const { module: scenes } = await runnerImport("./src/fixtures/scenes.ts");
+	for (const scene of Object.values(scenes).flat()) {
+		validateProfiles(scene);
+		if (!selected.length || selected.includes(scene.preview.id)) render(scene);
+	}
 }

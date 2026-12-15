@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, useTemplateRef } from "vue";
 
-import { createDemoLauncherRows, demoSets, type DemoSet } from "../fixtures/page-advance";
-import { PageLauncherPanel } from "../studio-ui/page-advance";
+import { demoSets } from "../fixtures/page-advance";
 import { IndicatorLight, TabStripHeader } from "../studio-ui/set-tabs";
 import DemoPagePreview from "./DemoPagePreview.vue";
 import { useDemoVisibility } from "./useDemoVisibility";
@@ -10,7 +9,6 @@ import { useDemoVisibility } from "./useDemoVisibility";
 const host = useTemplateRef("host");
 const inView = useDemoVisibility(host);
 const tabStrip = useTemplateRef("tabStrip");
-const rows = createDemoLauncherRows(demoSets);
 const activeIndex = shallowRef(0);
 const selectedPages = shallowRef<Partial<Record<(typeof demoSets)[number]["id"], number>>>({});
 const activeSet = computed(() => demoSets[activeIndex.value] ?? demoSets[0]);
@@ -18,20 +16,9 @@ const activePage = computed(() => {
 	const { id, pages } = activeSet.value;
 	return pages.find(({ number }) => number === selectedPages.value[id]) ?? pages[0];
 });
-const target = computed(() => ({ projectSetId: activeSet.value.id, pageId: activePage.value.id }));
 
 function selectPage(number: number): void {
 	selectedPages.value = { ...selectedPages.value, [activeSet.value.id]: number };
-}
-
-function launch({ projectSetId, pageId }: { projectSetId: string; pageId: string }): void {
-	const setIndex = demoSets.findIndex(({ id }) => id === projectSetId);
-	const set: DemoSet | undefined = demoSets[setIndex];
-	const page = set?.pages.find(({ id }) => id === pageId);
-	if (page) {
-		activeIndex.value = setIndex;
-		selectPage(page.number);
-	}
 }
 
 async function handleTabKey(event: KeyboardEvent): Promise<void> {
@@ -122,18 +109,4 @@ async function handleTabKey(event: KeyboardEvent): Promise<void> {
 			</template>
 		</div>
 	</div>
-	<Teleport to="#live-sets-launch-pads">
-		<div class="live-sets__launcher">
-			<PageLauncherPanel
-				gesture-scope="website-live-sets"
-				active
-				:minimum-columns="1"
-				:rows="rows"
-				:active-target="target"
-				:editor-target="null"
-				@launch="launch"
-				@open-for-editing="launch"
-			/>
-		</div>
-	</Teleport>
 </template>
