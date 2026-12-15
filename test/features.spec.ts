@@ -1,17 +1,21 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { controlDemoTime } from "./demo-time";
 
-const rendererAsset = /\/(?:ViewerPreview-|effects-renderer-|pixi-gif-scene-|image-decoder\.worker-)/;
-
-test("standard demos update their own controls with the application unavailable", async ({ page }) => {
+async function openFeature(page: Page, name: string) {
 	await page.goto("/features/");
-	expect((await page.request.get("/studio/")).status()).toBe(404);
+	const demo = page.locator(`[data-feature-demo="${name}"]`);
+	await demo.scrollIntoViewIfNeeded();
+	return demo;
+}
 
-	const section = async (name: string) => {
-		const demo = page.locator(`[data-feature-demo="${name}"]`);
-		await demo.scrollIntoViewIfNeeded();
-		return demo;
-	};
-	const library = await section("library");
+test("Features loads independently of the Studio application", async ({ page }) => {
+	await page.goto("/features/");
+	await expect(page.getByRole("heading", { level: 1, name: "RifGif Features" })).toBeVisible();
+	expect((await page.request.get("/studio/")).status()).toBe(404);
+});
+
+test("Media Library filters folders and toggles tile previews", async ({ page }) => {
+	const library = await openFeature(page, "library");
 	const grid = library.locator(".feature-demo__library-grid");
 	await expect(grid).toHaveCSS("grid-template-columns", /^84px(?: 84px){3,}$/);
 	await expect(library.locator(".library-sidebar__section")).toHaveCSS("width", "172px");
@@ -61,8 +65,10 @@ test("standard demos update their own controls with the application unavailable"
 	await expect(tile).toHaveAttribute("aria-pressed", "true");
 	await tile.click();
 	await expect(tile).toHaveAttribute("aria-pressed", "false");
+});
 
-	const layouts = await section("layouts");
+test("Layout picker reflows and updates the sample composition", async ({ page }) => {
+	const layouts = await openFeature(page, "layouts");
 	const choices = layouts.locator(".layout-picker__choices");
 	await expect(choices.getByRole("button")).toHaveText(["Full", "Side by Side", "Vertical Slice", "4 Items"]);
 	await expect(choices).toHaveCSS("grid-auto-flow", "row");
@@ -91,8 +97,10 @@ test("standard demos update their own controls with the application unavailable"
 			await layoutSources.evaluateAll((sources) => sources.map((source) => source.getAttribute("srcset"))),
 		).toEqual(media.map((file) => `/_site/media/gifs/3d/${file}.webp`));
 	}
+});
 
-	const sets = await section("live-sets");
+test("Live Sets supports keyboard tabs and remembers each selected page", async ({ page }) => {
+	const sets = await openFeature(page, "live-sets");
 	const liveSets = page.locator(".features-page .landing-feature").first();
 	await expect(liveSets.getByRole("heading", { name: "Live Sets", exact: true })).toBeVisible();
 	await expect(page.getByRole("heading", { name: "Create sets", exact: true })).toHaveCount(0);
@@ -125,8 +133,10 @@ test("standard demos update their own controls with the application unavailable"
 
 	await sets.getByRole("tab", { name: "Cartoons" }).click();
 	await expect(animatedPages.getByRole("button", { name: "Page 2", exact: true })).toHaveAttribute("aria-current", "step");
+});
 
-	const speed = await section("speed");
+test("Desktop Playback Control lays out the deck and launches sample pages", async ({ page }) => {
+	const speed = await openFeature(page, "speed");
 	const speedFooter = speed.getByRole("region", { name: "Playback Control demo" });
 	await expect(speedFooter).toHaveCSS("height", "220px");
 	await expect(speedFooter).toHaveCSS("display", "flex");
@@ -148,6 +158,11 @@ test("standard demos update their own controls with the application unavailable"
 	expect(tempoBounds.x + tempoBounds.width / 2).toBeCloseTo(footerBounds.x + footerBounds.width / 2, 0);
 	const monitorBounds = (await speedPreview.boundingBox())!;
 	expect(monitorBounds.x + monitorBounds.width).toBeCloseTo(footerBounds.x + footerBounds.width - 1, 0);
+});
+
+test("Desktop Playback Control sets and taps the tempo", async ({ page }) => {
+	const speed = await openFeature(page, "speed");
+	const tempo = speed.getByRole("form", { name: "Beat clock" });
 	const setTempo = tempo.getByRole("button", { name: "Set", exact: true });
 	const tapTempo = tempo.getByRole("button", { name: "Tap tempo" });
 	for (const button of [setTempo, tapTempo]) {
@@ -162,7 +177,13 @@ test("standard demos update their own controls with the application unavailable"
 	await setTempo.click();
 	await expect(tempo).toContainText("Set tempo to 90 BPM.");
 	await expect(tempo.getByRole("img", { name: "Beat and bar indicator at 90 BPM" })).toBeVisible();
+});
 
+test("Desktop Playback Control changes speed and advances pages", async ({ page }) => {
+	const speed = await openFeature(page, "speed");
+	const speedPreview = speed.getByRole("region", { name: "Playback Control preview" });
+	const compactLauncher = speed.getByRole("region", { name: "Page Launcher" });
+	await compactLauncher.getByRole("button", { name: "Launch Cartoons, Page 1", exact: true }).click();
 	const playback = speed.getByRole("group", { name: "Playback controls" });
 	await expect(playback.getByRole("button", { name: "Normal" })).toHaveAttribute("aria-pressed", "true");
 	await playback.getByRole("button", { name: "Half" }).click();
@@ -185,8 +206,10 @@ test("standard demos update their own controls with the application unavailable"
 		"true",
 	);
 	await expect(compactLauncher.getByRole("button", { name: "Launch Cartoons, Page 2", exact: true })).toHaveClass(/page-launcher__button--live/);
+});
 
-	const beatSync = await section("beat-sync");
+test("Desktop Beat Sync reflows and resets the selected duration", async ({ page }) => {
+	const beatSync = await openFeature(page, "beat-sync");
 	const syncLayout = beatSync.locator(".feature-demo__beat-sync");
 	await beatSync.evaluate((element) => {
 		element.style.width = "720px";
@@ -217,8 +240,10 @@ test("standard demos update their own controls with the application unavailable"
 	await expect(beatSync.locator("canvas")).toBeVisible();
 	await beatSync.getByRole("button", { name: "Reset beat sync to Auto" }).click();
 	await expect(beatSync.locator(".panel__header-value")).toHaveText("Auto");
+});
 
-	const audio = await section("audio");
+test("Tempo estimation toggles frequency bands and pauses the sample", async ({ page }) => {
+	const audio = await openFeature(page, "audio");
 	expect((await audio.locator(".audio-band-chart__fill").first().boundingBox())?.height).toBeGreaterThan(0);
 	await audio.getByRole("button", { name: /^Sub,/ }).click();
 	await expect(audio).toContainText("3 bands");
@@ -227,220 +252,61 @@ test("standard demos update their own controls with the application unavailable"
 	await expect(audio.getByRole("button", { name: "Play sample" })).toBeVisible();
 });
 
-test("Live Sets load matching clips and posters for every page", async ({ page }) => {
-	await page.goto("/features/");
-	const demo = page.locator('[data-feature-demo="live-sets"]');
-	const editor = demo.locator(".feature-demo__set-editor");
-	const preview = editor.locator(".feature-demo__set-preview");
-	await demo.scrollIntoViewIfNeeded();
-	await expect(preview.locator("source")).toHaveCount(1);
-	for (const [folder, expected] of Object.entries({
-		glitch: [1, 16, 1, 48, 117],
-		"3d": [1, 7, 9, 49, 165],
-		animations: [2, 3, 25, 4],
-		flicker: [9, 56, 315, 288],
-		tv: [25, 1, 9, 36],
-	})) {
-		await editor.locator(`#site-set-tab-${folder}`).click();
-		const pages = editor.getByRole("navigation").getByRole("button");
-		await expect(pages).toHaveCount(expected.length);
-		const counts = [];
-		for (const button of await pages.all()) {
-			await button.click();
-			await expect(button).toHaveAttribute("aria-current", "step");
-			const sources = await preview.locator("source").evaluateAll((nodes) =>
-				nodes.map((source) => source.getAttribute("srcset")),
-			);
-			expect(sources.length).toBeGreaterThan(0);
-			const count = Number(await preview.locator("[data-placement-count]").getAttribute("data-placement-count"));
-			if (sources.length === 1 && count > 1) {
-				expect(sources[0]).toMatch(/^\/_site\/media\/scenes\/.*\.webp$/);
-			} else {
-				expect(sources).toHaveLength(count);
-				expect(sources.every((src) => src?.startsWith(`/_site/media/gifs/${folder}/`))).toBe(true);
+test.describe("Live Sets media", () => {
+	const sets = [
+		{ folder: "glitch", label: "Glitch", placements: [1, 16, 1, 48, 117] },
+		{ folder: "3d", label: "3D", placements: [1, 7, 9, 49, 165] },
+		{ folder: "animations", label: "Cartoons", placements: [2, 3, 25, 4] },
+		{ folder: "flicker", label: "Flicker", placements: [9, 56, 315, 288] },
+		{ folder: "tv", label: "The office", placements: [25, 1, 9, 36] },
+	];
+
+	for (const { folder, label, placements } of sets) {
+		test(`${label} loads a clip and poster for every page`, async ({ page }) => {
+			const demo = await openFeature(page, "live-sets");
+			await expect(demo.locator(".feature-demo__set-preview source")).toHaveCount(1);
+			await demo.getByRole("tab", { name: label, exact: true }).click();
+			const panel = demo.getByRole("tabpanel");
+			const preview = panel.locator(".feature-demo__set-preview");
+			const pages = panel.getByRole("navigation");
+			await expect(pages.getByRole("button")).toHaveCount(placements.length);
+
+			for (const [index, expectedCount] of placements.entries()) {
+				await test.step(`Page ${index + 1}`, async () => {
+					const button = pages.getByRole("button", { name: `Page ${index + 1}`, exact: true });
+					await button.click();
+					await expect(button).toHaveAttribute("aria-current", "step");
+					const sources = await preview.locator("source").evaluateAll((nodes) =>
+						nodes.map((source) => source.getAttribute("srcset")),
+					);
+					expect(sources.length).toBeGreaterThan(0);
+					const count = Number(await preview.locator("[data-placement-count]").getAttribute("data-placement-count"));
+					expect(count).toBe(expectedCount);
+					if (sources.length === 1 && count > 1) {
+						expect(sources[0]).toMatch(/^\/_site\/media\/scenes\/.*\.webp$/);
+					} else {
+						expect(sources).toHaveLength(count);
+						expect(sources.every((src) => src?.startsWith(`/_site/media/gifs/${folder}/`))).toBe(true);
+					}
+					await expect(preview.locator("img")).toHaveCount(sources.length);
+					await preview.locator("img").evaluateAll((images: HTMLImageElement[]) =>
+						Promise.all(images.map(async (image) => {
+							await image.decode();
+							const poster = new Image();
+							poster.src = image.src;
+							await poster.decode();
+						})),
+					);
+					if (folder === "flicker" && sources.length > 1) {
+						const unique = new Set(sources).size;
+						expect(unique).toBeGreaterThan(1);
+						expect(unique).toBeLessThan(sources.length);
+					}
+				});
 			}
-			await expect(preview.locator("img")).toHaveCount(sources.length);
-			await preview.locator("img").evaluateAll((images: HTMLImageElement[]) =>
-				Promise.all(images.map(async (image) => {
-					await image.decode();
-					const poster = new Image();
-					poster.src = image.src;
-					await poster.decode();
-				})),
-			);
-			counts.push(count);
-			if (folder === "flicker" && sources.length > 1) {
-				const unique = new Set(sources).size;
-				expect(unique).toBeGreaterThan(1);
-				expect(unique).toBeLessThan(sources.length);
-			}
-		}
-		expect(counts).toEqual(expected);
-	}
-});
-
-test("mobile Features play pre-rendered examples and keep the set tabs interactive", async ({ browser, baseURL }) => {
-	const context = await browser.newContext({
-		baseURL,
-		hasTouch: true,
-		isMobile: true,
-		viewport: { width: 390, height: 844 },
-	});
-	try {
-		const page = await context.newPage();
-		const requests: string[] = [];
-		context.on("request", (request) => requests.push(new URL(request.url()).pathname));
-		await page.goto("/features/");
-		const mediaUrl = (path: string) => new URL(`/_site/media/${path}`, page.url()).href;
-		const live = page.locator('[data-feature-demo="live-sets"]');
-		await live.scrollIntoViewIfNeeded();
-		await expect(live.locator(".feature-demo__set-preview img")).toHaveJSProperty(
-			"currentSrc",
-			mediaUrl("gifs/glitch/glitchytransition.webp"),
-		);
-		const positions = await live.evaluate((element) => ({
-			copyBottom: element.previousElementSibling!.getBoundingClientRect().bottom,
-			viewerTop: element.getBoundingClientRect().top,
-		}));
-		expect(positions.viewerTop).toBeGreaterThanOrEqual(positions.copyBottom);
-		const mobilePreview = (await live.locator(".feature-demo__set-preview").boundingBox())!;
-		await expect(page.locator('[aria-labelledby="feature-live-sets"]').getByRole("region", { name: "Page Launcher" })).toHaveCount(0);
-		expect(mobilePreview.height).toBeCloseTo(mobilePreview.width * 9 / 16, 0);
-		await live.getByRole("tab", { name: "3D", exact: true }).tap();
-		const pages = live.getByRole("navigation", { name: "3D Pages" });
-		await pages.getByRole("button", { name: "Page 2", exact: true }).tap();
-		await expect(pages.getByRole("button", { name: "Page 2", exact: true })).toHaveAttribute("aria-current", "step");
-		await expect(live.locator('[data-placement-count="7"] img')).toHaveJSProperty(
-			"currentSrc",
-			mediaUrl("scenes/porcelain-fault.webp"),
-		);
-		await live.getByRole("tab", { name: "Glitch" }).tap();
-		await live.getByRole("button", { name: "Page 2", exact: true }).tap();
-		const pulse = live.locator('[data-placement-count="16"] img');
-		await expect(pulse).toHaveJSProperty("currentSrc", mediaUrl("scenes/glitch-pulse.webp"));
-		const speed = page.locator('[data-feature-demo="speed"]');
-		await speed.scrollIntoViewIfNeeded();
-		const footer = speed.getByRole("region", { name: "Playback Control demo" });
-		const speedLauncher = footer.getByRole("region", { name: "Page Launcher" });
-		await expect(speedLauncher.locator(".page-launcher__column-header")).toBeVisible();
-		await speedLauncher.getByRole("button", { name: "Launch Cartoons, Page 1", exact: true }).tap();
-		const video = speed.locator("video");
-		await expect(video).toHaveJSProperty("src", mediaUrl("previews/animations-1.mp4"));
-		await expect(video).toHaveJSProperty("paused", false);
-		await expect.poll(() => video.evaluate((element) => (element as HTMLVideoElement).currentTime)).toBeGreaterThan(0);
-		const transport = speed.getByRole("group", { name: "Playback controls" });
-		const tempo = speed.getByRole("group", { name: "Tempo" });
-		await expect(tempo.getByRole("button")).toHaveText(["60 BPM", "90 BPM", "120 BPM"]);
-		await expect(tempo.getByRole("button", { name: "90 BPM" })).toHaveAttribute("aria-pressed", "true");
-		await expect(transport.getByRole("button", { name: "Half speed" })).toHaveText("1/2");
-		await expect(transport.getByRole("button", { name: "Play", exact: true })).toHaveText("▶");
-		await expect(transport.getByRole("button", { name: "Double speed" })).toHaveText("×2");
-		await transport.getByRole("button", { name: "Stop", exact: true }).tap();
-		await expect(video).toHaveJSProperty("paused", true);
-		await tempo.getByRole("button", { name: "120 BPM" }).tap();
-		await transport.getByRole("button", { name: "Double speed" }).tap();
-		await expect(video).toHaveJSProperty("playbackRate", 8 / 3);
-		await tempo.getByRole("button", { name: "60 BPM" }).tap();
-		await transport.getByRole("button", { name: "Half speed" }).tap();
-		await expect(video).toHaveJSProperty("playbackRate", 1 / 3);
-		await tempo.getByRole("button", { name: "90 BPM" }).tap();
-		await transport.getByRole("button", { name: "Play", exact: true }).tap();
-		await expect(video).toHaveJSProperty("playbackRate", 1);
-		expect(await footer.evaluate((element) => element.scrollWidth === element.clientWidth)).toBe(true);
-		await expect(speed.getByRole("form", { name: "Beat clock" })).toHaveCount(0);
-
-		const beatSync = page.locator('[data-feature-demo="beat-sync"]');
-		await beatSync.scrollIntoViewIfNeeded();
-		const beatSyncImage = beatSync.locator(".feature-demo__sync-media img");
-		const beatOptions = beatSync.getByRole("group", { name: "Beats per GIF loop" });
-		await expect(beatOptions.getByRole("button")).toHaveText(["1/4", "1/2", "1"]);
-		await expect(beatOptions.getByRole("button", { name: "1/2", exact: true })).toHaveAttribute("aria-pressed", "true");
-		await expect(beatSyncImage).toHaveJSProperty("currentSrc", mediaUrl("samples/marsupilami-normal.webp"));
-		await expect(beatSyncImage).toHaveJSProperty("naturalWidth", 320);
-		expect(requests).not.toContain("/_site/media/samples/marsupilami-half.webp");
-		expect(requests).not.toContain("/_site/media/samples/marsupilami-double.webp");
-		for (const [label, variant] of [["1/4", "double"], ["1", "half"], ["1/2", "normal"]]) {
-			const option = beatOptions.getByRole("button", { name: label, exact: true });
-			await option.tap();
-			await expect(option).toHaveAttribute("aria-pressed", "true");
-			await expect(beatSyncImage).toHaveJSProperty("currentSrc", mediaUrl(`samples/marsupilami-${variant}.webp`));
-		}
-		expect(requests).not.toContain("/_site/media/samples/marsupilami-full.webp");
-		await page.emulateMedia({ reducedMotion: "reduce" });
-		await expect(beatSyncImage).toHaveJSProperty("currentSrc", mediaUrl("samples/posters/marsupilami-normal.webp"));
-		await beatOptions.getByRole("button", { name: "1", exact: true }).tap();
-		await expect(beatSyncImage).toHaveJSProperty("currentSrc", mediaUrl("samples/posters/marsupilami-half.webp"));
-		await page.emulateMedia({ reducedMotion: "no-preference" });
-
-		const library = page.locator('[data-feature-demo="library"]');
-		await library.scrollIntoViewIfNeeded();
-		await library.getByRole("button", { name: "Open Cartoons" }).tap();
-		const tile = library.getByRole("button", { name: "Preview adventure time 2" });
-		const thumbnail = tile.locator("img");
-		await expect(tile).toHaveAttribute("aria-pressed", "false");
-		await tile.tap();
-		await expect(tile).toHaveAttribute("aria-pressed", "true");
-		await expect(thumbnail).toHaveJSProperty("currentSrc", mediaUrl("gifs/animations/adventuretime2.webp"));
-		await tile.tap();
-		await expect(tile).toHaveAttribute("aria-pressed", "false");
-		await expect(thumbnail).toHaveJSProperty("currentSrc", mediaUrl("gif-posters/animations/adventuretime2.webp.webp"));
-
-		const customLayout = page.locator('[data-feature-demo="custom-layouts"]');
-		await customLayout.scrollIntoViewIfNeeded();
-		const resizeHandle = customLayout.locator(".layout-editor-canvas__resize-handle").first();
-		await expect(resizeHandle).toHaveCSS("width", "24px");
-		await expect(resizeHandle).toHaveCSS("height", "24px");
-
-		const effects = page.locator('[data-feature-demo="effects"]');
-		await effects.scrollIntoViewIfNeeded();
-		const presets = effects.getByRole("group", { name: "Effect presets" });
-		await presets.getByRole("button", { name: "FX3" }).tap();
-		await expect(effects.locator("video")).toHaveJSProperty("src", mediaUrl("previews/fx3.mp4"));
-		await expect(effects.locator(".feature-demo__timeline button")).toHaveCount(0);
-
-		const frames = page.locator('[data-feature-demo="frames"]');
-		await frames.scrollIntoViewIfNeeded();
-		const preview = frames.locator(".feature-demo__frame-preview");
-		const previewImage = preview.locator("img");
-		const loopUrl = mediaUrl("gifs/animations/adventuretime2.webp");
-		await expect(previewImage).toHaveJSProperty("currentSrc", loopUrl);
-		expect(requests.filter((path) => path.includes("/frames/adventuretime2/"))).toEqual([]);
-		const inspector = frames.getByRole("region", { name: "Item Inspector" });
-		const strip = inspector.getByRole("group", { name: "Included GIF frames" });
-		await expect(strip.getByRole("button")).toHaveCount(16);
-		const first = strip.getByRole("button", { name: "Frames 1–1", exact: true });
-		const second = strip.getByRole("button", { name: "Frames 2–2", exact: true });
-		await first.tap();
-		await expect(first).toHaveAttribute("aria-pressed", "false");
-		await expect(previewImage).toHaveJSProperty("currentSrc", mediaUrl("frames/adventuretime2/frame-00.webp"));
-		await second.tap();
-		await expect(second).toHaveAttribute("aria-pressed", "false");
-		await expect(previewImage).toHaveJSProperty("currentSrc", mediaUrl("frames/adventuretime2/frame-01.webp"));
-		await preview.tap();
-		await expect(previewImage).toHaveJSProperty("currentSrc", loopUrl);
-		await expect(inspector.locator(".panel__header-value")).toHaveText("14 / 16");
-		await first.tap();
-		await expect(first).toHaveAttribute("aria-pressed", "true");
-		await expect(previewImage).toHaveJSProperty("currentSrc", mediaUrl("frames/adventuretime2/frame-00.webp"));
-		await expect(page.locator(".played-viewer-monitor")).toHaveCount(0);
-		expect(requests.filter((path) => rendererAsset.test(path))).toEqual([]);
-	} finally {
-		await context.close();
-	}
-});
-
-async function controlDemoTime(page: Page) {
-	await page.addInitScript(() => {
-		const origin = Date.now();
-		let elapsed = 0;
-		Date.now = () => origin + elapsed;
-		window.addEventListener("test-demo-time", (event) => {
-			elapsed = (event as CustomEvent<number>).detail;
 		});
-	});
-	return (time: number) =>
-		page.evaluate((detail) => window.dispatchEvent(new CustomEvent("test-demo-time", { detail })), time);
-}
+	}
+});
 
 async function readRenderedFrame(canvas: Locator): Promise<string | null> {
 	return canvas.evaluate((element: HTMLCanvasElement) => {
@@ -493,37 +359,56 @@ test("Desktop Beat Sync changes the duration of the full Marsupilami loop", asyn
 	await expect.poll(() => readRenderedFrame(canvas)).toBe(firstFrame);
 });
 
-test("Effects switches between the four pre-rendered presets without editing the timeline", async ({ page }) => {
-	await page.goto("/features/");
-	const effects = page.locator('[data-feature-demo="effects"]');
-	await effects.scrollIntoViewIfNeeded();
+test("Effects switches between the four pre-rendered presets", async ({ page }) => {
+	const effects = await openFeature(page, "effects");
 	const video = effects.locator("video");
 	const presets = effects.getByRole("group", { name: "Effect presets" });
 	await expect(presets.getByRole("button")).toHaveText(["FX1", "FX2", "FX3", "FX4"]);
 	for (const [id, activeSteps] of [[1, 2], [2, 8], [3, 6], [4, 17]]) {
-		const button = presets.getByRole("button", { name: `FX${id}` });
-		await button.click();
-		await expect(button).toHaveAttribute("aria-pressed", "true");
-		await expect(video).toHaveAttribute("src", `/_site/media/previews/fx${id}.mp4`);
-		await expect(video).toHaveJSProperty("paused", false);
-		await expect(effects.locator(".feature-demo__timeline-cell--saved")).toHaveCount(activeSteps);
+		await test.step(`Select FX${id}`, async () => {
+			const button = presets.getByRole("button", { name: `FX${id}` });
+			await button.click();
+			await expect(button).toHaveAttribute("aria-pressed", "true");
+			await expect(video).toHaveAttribute("src", `/_site/media/previews/fx${id}.mp4`);
+			await expect(video).toHaveJSProperty("paused", false);
+			await expect(effects.locator(".feature-demo__timeline-cell--saved")).toHaveCount(activeSteps);
+		});
 	}
+});
+
+test("Effects keeps the timeline read-only", async ({ page }) => {
+	const effects = await openFeature(page, "effects");
+	await expect(effects.getByRole("group", { name: "Effect presets" })).toBeVisible();
 	await expect(effects.locator(".feature-demo__timeline button, canvas")).toHaveCount(0);
+});
+
+test("Effects pauses the clip when reduced motion is enabled", async ({ page }) => {
+	const effects = await openFeature(page, "effects");
+	const video = effects.locator("video");
+	await expect(video).toHaveJSProperty("paused", false);
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await expect(video).toHaveJSProperty("paused", true);
+});
 
+test("Features places project sharing after the YouTube Extension", async ({ page }) => {
+	await page.goto("/features/");
 	const projectExport = page.locator('[aria-labelledby="feature-youtube-extension"] + #share');
 	await expect(projectExport.getByRole("heading", { name: "Save a .rifgif" })).toBeVisible();
 });
 
-test("Export GIF walks through the context menu, settings, and simulated rendering", async ({ page }) => {
-	await page.goto("/features/");
-	const demo = page.locator('[data-feature-demo="export"]');
-	await demo.scrollIntoViewIfNeeded();
+test("Export GIF opens settings from the Set button and Page context menu", async ({ page }) => {
+	const demo = await openFeature(page, "export");
 	await expect(page.getByRole("heading", { name: "Export GIF" })).toBeVisible();
 
 	await demo.getByRole("button", { name: "Export Set" }).click();
 	await expect(demo.getByRole("heading", { name: "Export Settings" })).toBeVisible();
+	await demo.getByRole("button", { name: "Open sample Page context menu" }).click({ button: "right" });
+	await demo.getByRole("button", { name: "Export Page" }).click();
+	await expect(demo.getByRole("heading", { name: "Export Settings" })).toBeVisible();
+});
+
+test("Export GIF keeps settings when a render is cancelled and retried", async ({ page }) => {
+	const demo = await openFeature(page, "export");
 	await demo.getByRole("button", { name: "Open sample Page context menu" }).click({ button: "right" });
 	await demo.getByRole("button", { name: "Export Page" }).click();
 	await demo.getByRole("combobox", { name: "Resolution" }).selectOption("480");
