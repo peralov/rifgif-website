@@ -10,12 +10,15 @@ test("Home offers a playable Studio preview with the controls below it", async (
 		});
 	});
 	await page.goto("/");
-	await expect(page.getByRole("heading", { name: "RifGif Studio" })).toBeVisible();
-	await expect(page.getByText("WHY I MADE IT")).toHaveCount(0);
-	await expect(page.getByText("EXPORT AND SHARE")).toHaveCount(0);
-	await expect(page.getByText("THE ROADMAP")).toHaveCount(0);
+	const heading = page.getByRole("heading", { level: 1, name: "RifGif", exact: true });
+	await expect(heading).toBeVisible();
+	await expect(page.getByText("WHAT IT DOES", { exact: true })).toHaveCount(0);
 
 	const studio = page.locator('[data-feature-demo="home-studio"]');
+	const headingBox = (await heading.boundingBox())!;
+	const studioBox = (await studio.boundingBox())!;
+	expect(studioBox.y).toBe(headingBox.y);
+	expect(studioBox.x).toBeGreaterThan(headingBox.x + headingBox.width);
 	const preview = studio.locator(".home-studio__preview");
 	await expect(preview).toHaveCSS("height", "480px");
 	const canvas = preview.locator("canvas");
@@ -26,6 +29,8 @@ test("Home offers a playable Studio preview with the controls below it", async (
 	const playback = deck.getByRole("region", { name: "Playback and page advance controls" });
 	const launcher = deck.getByRole("region", { name: "Page Launcher" });
 	const timeline = deck.getByRole("group", { name: "Effect keyframes" });
+	const trigger = timeline.getByRole("button", { name: /^Fire / }).first();
+	await expect(trigger).toHaveCSS("width", "40px");
 	const previewBox = (await preview.boundingBox())!;
 	const tempoBox = (await tempo.boundingBox())!;
 	const deckBox = (await deck.boundingBox())!;
@@ -61,6 +66,8 @@ test("Home offers a playable Studio preview with the controls below it", async (
 	// Sample 13 ms into the beat so the 30 ms flash is still active.
 	await page.evaluate(() => window.dispatchEvent(new CustomEvent("test-demo-time", { detail: 680 })));
 	await expect(canvas).toHaveCSS("filter", "contrast(0.25) brightness(1.6)");
+	await page.setViewportSize({ width: 768, height: 800 });
+	await expect(trigger).toHaveCSS("width", "40px");
 });
 
 test("Home reflows the demo on phones and links to the About page", async ({ page }) => {
@@ -72,7 +79,7 @@ test("Home reflows the demo on phones and links to the About page", async ({ pag
 	const playback = studio.getByRole("region", { name: "Playback and page advance controls" });
 	const launcher = studio.getByRole("region", { name: "Page Launcher" });
 	await expect(launcher).toBeVisible();
-	await expect(launcher.getByRole("button")).toHaveCount(29);
+	await expect(launcher.getByRole("button")).toHaveCount(22);
 	const image = preview.locator("img");
 	const mediaUrl = (path: string) => new URL(`/_site/media/${path}`, page.url()).href;
 	await expect(image).toHaveJSProperty("currentSrc", mediaUrl("gif-posters/glitch/glitchytransition.webp.webp"));
@@ -86,7 +93,7 @@ test("Home reflows the demo on phones and links to the About page", async ({ pag
 		"currentSrc",
 		mediaUrl("gifs/animations/batman2.webp"),
 	);
-	await launcher.getByRole("button", { name: "Launch Flicker, Page 7", exact: true }).click();
+	await launcher.getByRole("button", { name: "Launch Flicker, Page 4", exact: true }).click();
 	await expect(preview.locator('[data-placement-count="288"] img')).toHaveCount(1);
 	await expect(image).toHaveJSProperty("currentSrc", mediaUrl("scenes/oscilloscope.webp"));
 	await page.emulateMedia({ reducedMotion: "reduce" });
@@ -98,6 +105,9 @@ test("Home reflows the demo on phones and links to the About page", async ({ pag
 	await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "About" }).click();
 	await expect(page).toHaveURL("/about/");
 	await expect(page.getByRole("heading", { level: 1, name: "What is RifGif?" })).toBeVisible();
+	for (const label of ["WHY I MADE IT", "EXPORT AND SHARE", "THE ROADMAP"]) {
+		await expect(page.getByText(label, { exact: true })).toHaveCount(0);
+	}
 	for (const id of ["about", "share", "roadmap"]) {
 		await expect(page.locator(`#${id}`).getByRole("heading", { level: 2 })).toBeVisible();
 	}

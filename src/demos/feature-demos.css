@@ -74,7 +74,7 @@
 	}
 
 	.feature-demo .feature-demo__timeline-row {
-		grid-template-columns: 3.125rem 2.875rem repeat(16, minmax(32px, 1fr));
+		grid-template-columns: 3.125rem var(--timeline-trigger-width, 2.875rem) repeat(16, minmax(32px, 1fr));
 	}
 }
 
@@ -159,7 +159,7 @@
 	grid-template-columns: repeat(auto-fill, var(--library-tile-size));
 	grid-auto-rows: var(--library-tile-size);
 	align-content: start;
-	max-height: calc(2 * var(--library-tile-size) + var(--library-tile-gap));
+	max-height: calc(3 * var(--library-tile-size) + 2 * var(--library-tile-gap));
 	gap: var(--library-tile-gap);
 	overflow-y: auto;
 	scrollbar-gutter: stable;
@@ -633,7 +633,7 @@
 
 .feature-demo__timeline-row {
 	display: grid;
-	grid-template-columns: 3.125rem 2.875rem repeat(16, minmax(0.75rem, 1fr));
+	grid-template-columns: 3.125rem var(--timeline-trigger-width, 2.875rem) repeat(16, minmax(0.75rem, 1fr));
 	align-items: stretch;
 	gap: 2px;
 }

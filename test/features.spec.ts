@@ -15,17 +15,20 @@ test("standard demos update their own controls with the application unavailable"
 	const grid = library.locator(".feature-demo__library-grid");
 	await expect(grid).toHaveCSS("grid-template-columns", /^84px(?: 84px){3,}$/);
 	await expect(library.locator(".library-sidebar__section")).toHaveCSS("width", "172px");
-	await expect(grid.getByRole("button")).toHaveCount(43);
+	await expect(library.getByText("All media", { exact: true })).toHaveCount(0);
+	await expect(library.getByRole("heading", { name: "Animations" })).toBeVisible();
+	await expect(grid.getByRole("button")).toHaveCount(15);
 	await expect(grid).toHaveCSS("font-family", /Manrope/);
-	expect(
-		await grid.evaluate((element) => {
-			const { rowGap, gridAutoRows } = getComputedStyle(element);
-			return element.clientHeight === 2 * parseFloat(gridAutoRows) + parseFloat(rowGap);
-		}),
-	).toBe(true);
+	await grid.evaluate((element) => (element.style.maxWidth = "375px"));
+	const gridDimensions = () => grid.evaluate((element) => ({
+		visible: element.clientHeight,
+		total: element.scrollHeight,
+	}));
+	await expect(grid).toHaveCSS("grid-template-columns", "84px 84px 84px 84px");
+	expect(await gridDimensions()).toEqual({ visible: 268, total: 360 });
 	const firstTile = grid.getByRole("button").first();
 	const secondTile = grid.getByRole("button").nth(1);
-	await expect(firstTile.locator("source")).toHaveAttribute("srcset", /gifs\/glitch\/glitchytransition\.webp$/);
+	await expect(firstTile.locator("source")).toHaveAttribute("srcset", /gifs\/animations\/adventuretime\.webp$/);
 	await expect(grid.locator("source")).toHaveCount(1);
 	await secondTile.hover();
 	await expect(secondTile.locator("source")).toHaveCount(1);
@@ -43,6 +46,9 @@ test("standard demos update their own controls with the application unavailable"
 		await library.getByRole("button", { name: `Open ${name}`, exact: true }).click();
 		await expect(grid.getByRole("button")).toHaveCount(count);
 	}
+	await grid.evaluate((element) => (element.style.maxWidth = "288px"));
+	await expect(grid).toHaveCSS("grid-template-columns", "84px 84px 84px");
+	expect(await gridDimensions()).toEqual({ visible: 268, total: 268 });
 	await animationsFolder.click();
 	const tile = library.getByRole("button", { name: "Preview adventure time 2" });
 	await tile.hover();
@@ -91,7 +97,7 @@ test("standard demos update their own controls with the application unavailable"
 	await expect(liveSets.getByRole("heading", { name: "Live Sets", exact: true })).toBeVisible();
 	await expect(page.getByRole("heading", { name: "Create sets", exact: true })).toHaveCount(0);
 	const launchPads = liveSets.locator(".landing-feature__copy > p + #live-sets-launch-pads");
-	await expect(launchPads.locator(".page-launcher__column-number")).toHaveCount(8);
+	await expect(launchPads.locator(".page-launcher__column-number")).toHaveCount(5);
 	await expect(sets.getByRole("tab")).toHaveText(["Glitch", "3D", "Animated", "Flicker", "TV"]);
 	await sets.getByRole("tab", { name: "Glitch" }).press("ArrowRight");
 	await expect(sets.getByRole("tab", { name: "3D", exact: true })).toBeFocused();
@@ -101,7 +107,7 @@ test("standard demos update their own controls with the application unavailable"
 	const setPanel = sets.getByRole("tabpanel");
 	await expect(setPanel.locator(".feature-demo__set-preview")).toHaveCSS("aspect-ratio", "4 / 3");
 	const animatedPages = setPanel.getByRole("navigation", { name: "Animated Pages" });
-	await expect(launchPads.getByRole("button")).toHaveCount(29);
+	await expect(launchPads.getByRole("button")).toHaveCount(22);
 	await expect(setPanel.locator("figcaption")).toHaveCount(0);
 	await expect(animatedPages.getByRole("button", { name: "Page 1", exact: true })).toHaveAttribute(
 		"aria-current",
@@ -144,7 +150,7 @@ test("standard demos update their own controls with the application unavailable"
 	const setLabels = compactLauncher.locator(".page-launcher__set-name");
 	await expect(setLabels).toHaveText(["Glitch", "3D", "Animated", "Flicker", "TV"]);
 	await expect(setLabels.first()).toHaveCSS("width", "64px");
-	await expect(compactLauncher.locator(".page-launcher__column-number")).toHaveCount(8);
+	await expect(compactLauncher.locator(".page-launcher__column-number")).toHaveCount(5);
 	await compactLauncher.getByRole("button", { name: "Launch Animated, Page 1", exact: true }).click();
 	await expect(speedPreview.getByText("Animated · Page 1")).toBeVisible();
 	const tempo = speed.getByRole("form", { name: "Beat clock" });
@@ -234,15 +240,16 @@ test("standard demos update their own controls with the application unavailable"
 
 test("Live Sets load matching clips and posters for every page", async ({ page }) => {
 	await page.goto("/features/");
-	const editor = page.locator(".feature-demo__set-editor");
+	const demo = page.locator('[data-feature-demo="live-sets"]');
+	const editor = demo.locator(".feature-demo__set-editor");
 	const preview = editor.locator(".feature-demo__set-preview");
-	await editor.scrollIntoViewIfNeeded();
+	await demo.scrollIntoViewIfNeeded();
 	await expect(preview.locator("source")).toHaveCount(1);
 	for (const [folder, expected] of Object.entries({
-		glitch: [1, 16, 1, 48, 96, 117],
-		"3d": [1, 25, 7, 1, 9, 22, 49, 165],
+		glitch: [1, 16, 1, 48, 117],
+		"3d": [1, 7, 9, 49, 165],
 		animations: [2, 3, 25, 4],
-		flicker: [9, 4, 120, 56, 315, 192, 288],
+		flicker: [9, 56, 315, 288],
 		tv: [25, 1, 9, 36],
 	})) {
 		await editor.locator(`#site-set-tab-${folder}`).click();
@@ -319,10 +326,10 @@ test("mobile Features previews play native images and keep the launch pads inter
 		await expect(live.getByRole("tab", { name: "3D", exact: true })).toHaveAttribute("aria-selected", "true");
 		const pages = live.getByRole("navigation", { name: "3D Pages" });
 		await expect(pages.getByRole("button", { name: "Page 2", exact: true })).toHaveAttribute("aria-current", "step");
-		await expect(pages.getByRole("button")).toHaveCount(8);
-		await expect(live.locator('[data-placement-count="25"] img')).toHaveJSProperty(
+		await expect(pages.getByRole("button")).toHaveCount(5);
+		await expect(live.locator('[data-placement-count="7"] img')).toHaveJSProperty(
 			"currentSrc",
-			mediaUrl("scenes/liquid-universe.webp"),
+			mediaUrl("scenes/porcelain-fault.webp"),
 		);
 		const glitchGrid = launchPads.getByRole("button", { name: "Launch Glitch, Page 2", exact: true });
 		await glitchGrid.tap();

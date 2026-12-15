@@ -48,24 +48,6 @@ a:hover:not(:disabled) {
 .landing__skip-link:focus {
 	top: 0.5rem;
 }
-.landing__eyebrow {
-	display: flex;
-	align-items: center;
-	gap: 0.65rem;
-	margin: 0 0 1.5rem;
-	color: var(--color-accent-highlight);
-	font: 500 0.71rem/1.5 var(--font-mono);
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-}
-.landing__signal {
-	flex: none;
-	width: 0.48rem;
-	height: 0.48rem;
-	border-radius: 50%;
-	background: var(--color-accent-highlight);
-	box-shadow: 0 0 0 0.25rem rgb(73 224 148 / 10%);
-}
 .landing__lead,
 .landing-hero__summary,
 .landing-feature__copy > p,
@@ -192,9 +174,6 @@ code {
 	align-items: end;
 	gap: 3rem;
 	padding-block: clamp(2rem, 4vh, 3rem) clamp(1.5rem, 3vh, 2.5rem);
-}
-.landing-hero__identity .landing__eyebrow {
-	margin-bottom: 1.2rem;
 }
 .landing-hero h1 em,
 .landing-section h2 em,

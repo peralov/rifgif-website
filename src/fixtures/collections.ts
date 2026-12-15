@@ -82,4 +82,3 @@ export const tv = collection("tv", "TV", 360, 216, {
 });
 
 export const collections = [glitch, threeD, animations, flicker, tv];
-export const allMedia = collections.flatMap(({ items }) => items);

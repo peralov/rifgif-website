@@ -51,10 +51,10 @@ function doubleSpeed(media: DemoMedia): DemoMedia {
 
 // Keep the source page numbers here so the selections can be traced back to the full sets.
 const selectedPageNumbers = {
-	glitch: [1, 2, 3, 9, 17, 20],
-	"3d": [1, 7, 10, 3, 4, 11, 5, 16],
+	glitch: [1, 2, 3, 9, 20],
+	"3d": [1, 10, 4, 5, 16],
 	animations: [2, 1, 8, 3],
-	flicker: [1, 2, 7, 9, 11, 13, 18],
+	flicker: [1, 9, 11, 18],
 	tv: [6, 2, 4, 8],
 } as const;
 

@@ -10,8 +10,8 @@
 
 .home-hero__layout {
 	display: grid;
+	align-items: start;
 	gap: clamp(1.5rem, 3vw, 3.5rem);
-	margin-block-start: clamp(1.75rem, 3.5vw, 3.5rem);
 }
 
 .home-hero__copy {
@@ -25,6 +25,10 @@
 
 .home-hero__copy p {
 	margin: 0;
+}
+
+.home-hero__copy .landing-page-title {
+	margin-block-end: clamp(0.75rem, calc(3.5vw - 1rem), 2.5rem);
 }
 
 @media (min-width: 52rem) {
@@ -93,13 +97,14 @@
 }
 
 .home-studio__deck > .feature-demo__effects {
+	--timeline-trigger-width: 2.5rem;
 	width: 100%;
 	border: 0;
 }
 
 @media (min-width: 768px) and (not (pointer: coarse)) {
 	.home-studio__deck > .feature-demo__effects .feature-demo__timeline-row {
-		grid-template-columns: 3.125rem clamp(0.75rem, 3cqw, 1.5rem) repeat(16, minmax(0, 1fr));
+		grid-template-columns: 3.125rem var(--timeline-trigger-width) repeat(16, minmax(0, 1fr));
 		column-gap: 1px;
 	}
 }
