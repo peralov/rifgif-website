@@ -1,8 +1,8 @@
 import type { ProjectViewerEffectPatterns, ViewerEffectPresetId } from "../studio-ui/effects";
 
 export const effectPresets = {
-	1: { label: "Original", patterns: {} },
-	2: { label: "Flash", patterns: { flashEffect: { steps: [0, 4, 8, 12], lengthBeats: 0.125 } } },
+	1: { label: "Original", patterns: { flashEffect: {steps: [0], lengthBeats: 0.125}, stutterEffect: {steps: [6], lengthBeats: 0.125}} },
+	2: { label: "Flash", patterns: { flashEffect: { steps: [0, 2, 4, 6, 8, 10, 12, 14], lengthBeats: 0.125 } } },
 	3: {
 		label: "Freeze and Stutter",
 		patterns: {

@@ -7,21 +7,31 @@ defineProps<{ page: DemoPage; animated: boolean }>();
 
 <template>
 	<div
+		v-if="page.preview"
 		class="feature-demo__page-composition"
 		:data-placement-count="page.items.length"
-		:style="
-			page.layout && {
-				gridTemplateColumns: `repeat(${page.layout.columns}, minmax(0, 1fr))`,
-				gridTemplateRows: `repeat(${page.layout.rows}, minmax(0, 1fr))`,
-			}
-		"
+	>
+		<DemoImage :media="page.preview" :animated="animated" />
+	</div>
+	<div
+		v-else
+		class="feature-demo__page-composition"
+		:data-placement-count="page.items.length"
+		:style="{
+			gridTemplateColumns: `repeat(${page.layout.columns}, minmax(0, 1fr))`,
+			gridTemplateRows: `repeat(${page.layout.rows}, minmax(0, 1fr))`,
+		}"
 	>
 		<DemoImage
-			v-for="(item, index) in page.items"
-			:key="`${item.id}-${index}`"
-			:media="item"
-			:alt="index > 0 && item.id === page.items[0].id ? '' : undefined"
+			v-for="(placement, index) in page.layout.placements"
+			:key="placement.id"
+			:media="page.items[index]!"
+			:alt="page.items.indexOf(page.items[index]!) === index ? undefined : ''"
 			:animated="animated"
+			:style="{
+				gridColumn: `${placement.x + 1} / span ${placement.width}`,
+				gridRow: `${placement.y + 1} / span ${placement.height}`,
+			}"
 		/>
 	</div>
 </template>

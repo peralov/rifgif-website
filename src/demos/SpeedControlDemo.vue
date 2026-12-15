@@ -4,13 +4,14 @@ import { defineAsyncComponent, useTemplateRef } from "vue";
 import { demoSets } from "../fixtures/page-advance";
 import { BeatClockControls, ControlPanelHeader, PageLauncherPanel, PlaybackPanel } from "../studio-ui/page-advance";
 import DemoPagePreview from "./DemoPagePreview.vue";
+import MobilePlaybackDemo from "./MobilePlaybackDemo.vue";
 import { useDemoPlayback } from "./useDemoPlayback";
 import { usePerformanceDemo } from "./usePerformanceDemo";
 
 const ViewerPreview = defineAsyncComponent(() => import("./ViewerPreview.vue"));
 const maxLauncherPages = 4;
 const footer = useTemplateRef("footer");
-const { canAnimate, canUseViewer, running, animateImage } = useDemoPlayback(footer);
+const { canAnimate, canUseViewer, running } = useDemoPlayback(footer);
 const {
 	rows,
 	set,
@@ -27,8 +28,9 @@ const {
 	updatePlayback,
 	updatePageAdvance,
 	launch,
+	releaseLaunch,
 	handleTempoKey,
-} = usePerformanceDemo(demoSets, demoSets[1], running);
+} = usePerformanceDemo(demoSets, { set: demoSets[1] }, running);
 </script>
 
 <template>
@@ -82,10 +84,13 @@ const {
 					pulse-pending
 					:editor-target="null"
 					@launch="launch"
+					@release="releaseLaunch"
 					@open-for-editing="launch"
 				/>
 			</div>
+			<MobilePlaybackDemo v-if="!canUseViewer" :set="set" :page="page" />
 			<section
+				v-else
 				class="speed-demo__monitor"
 				aria-label="Playback Control preview"
 			>
@@ -98,6 +103,7 @@ const {
 						<ViewerPreview
 							aspect-ratio="4:3"
 							:media="page.items"
+							:timing="page.timing"
 							:layout="layout"
 							:clock="clock"
 							:media-playback="mediaPlayback"
@@ -112,7 +118,7 @@ const {
 					<DemoPagePreview
 						v-else
 						:page="page"
-						:animated="animateImage"
+						:animated="false"
 					/>
 				</div>
 			</section>

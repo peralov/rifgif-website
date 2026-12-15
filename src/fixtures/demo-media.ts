@@ -5,4 +5,5 @@ export interface DemoMedia {
 	poster: string;
 	width: number;
 	height: number;
+	focalPoint?: { x: number; y: number };
 }

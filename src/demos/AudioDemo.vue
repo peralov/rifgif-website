@@ -12,7 +12,7 @@ import {
 } from "../studio-ui/audio";
 import { useDemoMediaQuery, useDemoVisibility } from "./useDemoVisibility";
 
-const bpm = 120;
+const bpm = 90;
 const stepMs = 60_000 / bpm / 2;
 const pattern: Readonly<Record<AudioBandId, readonly number[]>> = {
 	0: [],

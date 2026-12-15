@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { shallowRef, useTemplateRef } from "vue";
 
-import { collectionMedia } from "../fixtures/collections";
+import { threeD } from "../fixtures/collections";
 import DemoImage from "./DemoImage.vue";
 import { demoLayouts } from "../fixtures/layouts";
 import { getAspectRatioValue, LayoutPickerPanel, type Layout } from "../studio-ui/layouts";
@@ -11,10 +11,8 @@ import { useDemoVisibility } from "./useDemoVisibility";
 const preview = useTemplateRef("preview");
 const inView = useDemoVisibility(preview);
 
-const fluid = collectionMedia("3d", "3dfluid.webp");
-const balls = collectionMedia("3d", "3dballs.webp");
-const bodies = collectionMedia("3d", "3dbodies.webp");
-const placementMedia = [fluid, balls, bodies, fluid] as const;
+const { fluid, water, prism } = threeD.media;
+const placementMedia = [fluid, water, prism, fluid] as const;
 
 const active = shallowRef<Layout>(demoLayouts[0]);
 
