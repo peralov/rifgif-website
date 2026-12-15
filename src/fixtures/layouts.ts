@@ -24,25 +24,39 @@ export const demoLayouts = [
 	grid("4 Items", "four", "1:1", 2, 2),
 ] as const;
 
-const threeUp = grid("Three placements", "three", "4:3", 2, 2);
-const threeUpPlacements = [
-	{ id: "three-left", x: 0, y: 0, width: 1, height: 2, order: 0, zIndex: 0 },
-	{ id: "three-top", x: 1, y: 0, width: 1, height: 1, order: 1, zIndex: 1 },
-	{ id: "three-bottom", x: 1, y: 1, width: 1, height: 1, order: 2, zIndex: 2 },
-];
-
-export const livePageLayouts: readonly Layout[] = [
-	grid("Full", "live-full", "4:3", 1, 1),
-	grid("Side by Side", "live-split", "4:3", 2, 1),
-	{
-		...threeUp,
+function composition(name: string, columns: number, rows: number, areas: [number, number, number, number][]): Layout {
+	return {
+		...grid(name, `live-${name}`, "4:3", columns, rows),
 		mode: "custom",
-		placements: threeUpPlacements,
-	},
-	grid("4 Items", "live-four", "4:3", 2, 2),
-];
+		placements: areas.map(([x, y, width, height], order) => ({
+			id: `${name}-${order}`, x, y, width, height, order, zIndex: order,
+		})),
+	};
+}
 
-export const tiledDemoLayout = grid("4 × 4", "demo-grid", "4:3", 4, 4);
+export const livePageLayouts = {
+	full: grid("Full", "live-full", "4:3", 1, 1),
+	split: grid("Side by Side", "live-split", "4:3", 2, 1),
+	stack: grid("Stacked", "live-stack", "4:3", 1, 2),
+	quad: grid("4 Items", "live-four", "4:3", 2, 2),
+	six: grid("6 Items", "live-six", "4:3", 3, 2),
+	nine: grid("9 Items", "live-nine", "4:3", 3, 3),
+	sixteen: grid("16 Items", "live-sixteen", "4:3", 4, 4),
+	left: composition("Left", 2, 2, [
+		[0, 0, 1, 2], [1, 0, 1, 1], [1, 1, 1, 1],
+	]),
+	top: composition("Top", 2, 2, [
+		[0, 0, 2, 1], [0, 1, 1, 1], [1, 1, 1, 1],
+	]),
+	center: composition("Center", 5, 2, [
+		[0, 0, 1, 2], [1, 0, 3, 2], [4, 0, 1, 2],
+	]),
+	frame: composition("Frame", 4, 4, [
+		[0, 0, 1, 1], [1, 0, 2, 1], [3, 0, 1, 1],
+		[0, 1, 1, 2], [1, 1, 2, 2], [3, 1, 1, 2],
+		[0, 3, 1, 1], [1, 3, 2, 1], [3, 3, 1, 1],
+	]),
+};
 
 const customAreas = [
 	[0, 0, 3, 4],

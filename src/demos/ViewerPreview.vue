@@ -2,6 +2,7 @@
 import { watch } from "vue";
 
 import type { DemoMedia } from "../fixtures/demo-media";
+import type { TileTiming } from "../fixtures/scenes";
 import { DEFAULT_DEMO_LOOP_BEATS } from "../fixtures/playback";
 import { getAspectRatioValue, type LayoutAspectRatio } from "../studio-ui/layouts";
 
@@ -18,6 +19,7 @@ const props = defineProps<{
 	media: readonly DemoMedia[];
 	aspectRatio: LayoutAspectRatio;
 	layout?: ViewerSnapshot["layout"];
+	timing?: readonly TileTiming[];
 	beats?: ViewerSnapshot["playbackBeatsByImageIndex"][number];
 	frames?: NonNullable<ViewerSnapshot["frameSelectionsByImageIndex"]>[number];
 	effectsPlayback?: ViewerEffectsPlayback;
@@ -28,12 +30,12 @@ function projection() {
 	const { media, beats = DEFAULT_DEMO_LOOP_BEATS, layout } = props;
 	return {
 		images: media.map(({ url }) => url),
-		mediaSources: media.map(({ url, width, height }) => ({ url, width, height })),
+		mediaSources: media.map(({ url, width, height, focalPoint }) => ({ url, width, height, focalPoint })),
 		imageOffset: 0,
 		grid: layout?.columns ?? 1,
 		layout: layout ?? null,
-		playbackBeatsByImageIndex: media.map(() => beats),
-		playbackTypesByImageIndex: media.map(() => null),
+		playbackBeatsByImageIndex: media.map((_, index) => props.timing?.[index]?.beats ?? beats),
+		playbackTypesByImageIndex: media.map((_, index) => props.timing?.[index]?.type ?? null),
 		frameSelectionsByImageIndex: media.map((_, index) => (index === 0 ? (props.frames ?? null) : null)),
 	} satisfies Pick<
 		ViewerSnapshot,
@@ -79,7 +81,7 @@ const feed: StudioViewerFeed = {
 	},
 };
 
-watch([() => props.media, () => props.layout, () => props.beats, () => props.frames], () =>
+watch([() => props.media, () => props.layout, () => props.beats, () => props.timing, () => props.frames], () =>
 	subscriber?.update({ type: "currentSet", data: projection() }),
 );
 

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const rendererAsset = /\/(?:ViewerPreview-|effects-renderer-|pixi-gif-scene-|image-decoder\.worker-)/;
 
@@ -15,7 +15,7 @@ test("standard demos update their own controls with the application unavailable"
 	const grid = library.locator(".feature-demo__library-grid");
 	await expect(grid).toHaveCSS("grid-template-columns", /^84px(?: 84px){3,}$/);
 	await expect(library.locator(".library-sidebar__section")).toHaveCSS("width", "172px");
-	await expect(grid.getByRole("button")).toHaveCount(9);
+	await expect(grid.getByRole("button")).toHaveCount(43);
 	await expect(grid).toHaveCSS("font-family", /Manrope/);
 	expect(
 		await grid.evaluate((element) => {
@@ -34,9 +34,11 @@ test("standard demos update their own controls with the application unavailable"
 	await animationsFolder.hover();
 	await expect(grid.locator("source")).toHaveCount(0);
 	for (const [name, count] of [
-		["Animations", 3],
-		["Glitch", 3],
-		["3D", 3],
+		["Animations", 15],
+		["Glitch", 7],
+		["3D", 6],
+		["Flicker", 7],
+		["TV", 8],
 	] as const) {
 		await library.getByRole("button", { name: `Open ${name}`, exact: true }).click();
 		await expect(grid.getByRole("button")).toHaveCount(count);
@@ -45,8 +47,8 @@ test("standard demos update their own controls with the application unavailable"
 	const tile = library.getByRole("button", { name: "Preview adventure time 2" });
 	await tile.hover();
 	await expect(tile).toHaveAttribute("aria-pressed", "true");
-	await expect(tile.locator("source")).toHaveAttribute("srcset", /gifs\/animations\/adventuretime2\.gif$/);
-	await expect(tile.locator("img")).toHaveJSProperty("naturalHeight", 260);
+	await expect(tile.locator("source")).toHaveAttribute("srcset", /gifs\/animations\/adventuretime2\.webp$/);
+	await expect(tile.locator("img")).toHaveJSProperty("naturalHeight", 288);
 	await expect(tile.locator("img")).toHaveCSS("object-fit", "cover");
 	await tile.click();
 	await animationsFolder.hover();
@@ -73,9 +75,9 @@ test("standard demos update their own controls with the application unavailable"
 	const layoutSources = layouts.locator(".feature-demo__layout-frame source");
 	for (const [name, media] of [
 		["Full", ["3dfluid"]],
-		["Side by Side", ["3dfluid", "3dballs"]],
-		["Vertical Slice", ["3dfluid", "3dballs"]],
-		["4 Items", ["3dfluid", "3dballs", "3dbodies", "3dfluid"]],
+		["Side by Side", ["3dfluid", "3dwater"]],
+		["Vertical Slice", ["3dfluid", "3dwater"]],
+		["4 Items", ["3dfluid", "3dwater", "3dprism", "3dfluid"]],
 	] as const) {
 		await choices.getByRole("button", { name }).click();
 		await expect(layoutSources).toHaveCount(media.length);
@@ -89,46 +91,43 @@ test("standard demos update their own controls with the application unavailable"
 	await expect(liveSets.getByRole("heading", { name: "Live Sets", exact: true })).toBeVisible();
 	await expect(page.getByRole("heading", { name: "Create sets", exact: true })).toHaveCount(0);
 	const launchPads = liveSets.locator(".landing-feature__copy > p + #live-sets-launch-pads");
-	await expect(launchPads.locator(".page-launcher__column-number")).toHaveCount(3);
-	await expect(sets.getByRole("tab")).toHaveText(["Glitch", "3D", "Animated"]);
+	await expect(launchPads.locator(".page-launcher__column-number")).toHaveCount(8);
+	await expect(sets.getByRole("tab")).toHaveText(["Glitch", "3D", "Animated", "Flicker", "TV"]);
 	await sets.getByRole("tab", { name: "Glitch" }).press("ArrowRight");
 	await expect(sets.getByRole("tab", { name: "3D", exact: true })).toBeFocused();
 	await sets.getByRole("tab", { name: "3D", exact: true }).press("End");
-	await expect(sets.getByRole("tab", { name: "Animated" })).toBeFocused();
+	await expect(sets.getByRole("tab", { name: "TV" })).toBeFocused();
+	await sets.getByRole("tab", { name: "Animated" }).click();
 	const setPanel = sets.getByRole("tabpanel");
-	await expect(setPanel.locator(".feature-demo__set-preview")).toHaveCSS("height", "360px");
+	await expect(setPanel.locator(".feature-demo__set-preview")).toHaveCSS("aspect-ratio", "4 / 3");
 	const animatedPages = setPanel.getByRole("navigation", { name: "Animated Pages" });
-	await expect(animatedPages.locator(":scope > *")).toHaveCount(8);
-	await expect(animatedPages.locator("span[aria-hidden='true']")).toHaveCount(6);
+	await expect(launchPads.getByRole("button")).toHaveCount(29);
 	await expect(setPanel.locator("figcaption")).toHaveCount(0);
 	await expect(animatedPages.getByRole("button", { name: "Page 1", exact: true })).toHaveAttribute(
 		"aria-current",
 		"step",
 	);
-	await expect(setPanel.locator("source")).toHaveAttribute("srcset", /gifs\/animations\/adventuretime\.webp$/);
-	await expect(animatedPages.getByRole("button")).toHaveCount(2);
-	const animatedPageTwo = animatedPages.getByRole("button", { name: "Page 2" });
+	await expect(setPanel.locator("source").first()).toHaveAttribute("srcset", /gifs\/animations\/batman2\.webp$/);
+	await expect(animatedPages.getByRole("button")).toHaveCount(4);
+	const animatedPageTwo = animatedPages.getByRole("button", { name: "Page 2", exact: true });
 	await animatedPageTwo.click();
 	await expect(animatedPageTwo).toHaveAttribute("aria-current", "step");
-	await expect(setPanel.locator("source")).toHaveAttribute("srcset", /turtle1\.webp$/);
+	await expect(setPanel.locator("source").first()).toHaveAttribute("srcset", /turtle2-2x\.webp$/);
 
 	await sets.getByRole("tab", { name: "Glitch" }).click();
-	await setPanel.getByRole("button", { name: "Page 3" }).click();
-	const tiles = setPanel.locator('[data-placement-count="16"] source');
-	await expect(tiles).toHaveCount(16);
-	await expect(tiles.first()).toHaveAttribute("srcset", /glitchytransition\.webp$/);
-	const tileSources = await tiles.evaluateAll((sources) => sources.map((source) => source.getAttribute("srcset")));
-	expect(new Set(tileSources).size).toBe(1);
+	await setPanel.getByRole("button", { name: "Page 2", exact: true }).click();
+	const pulse = setPanel.locator('[data-placement-count="16"] source');
+	await expect(pulse).toHaveAttribute("srcset", /scenes\/glitch-pulse\.webp$/);
 
-	await expect(launchPads.getByRole("button", { name: "Launch Glitch, Page 3" })).toHaveClass(
+	await expect(launchPads.getByRole("button", { name: "Launch Glitch, Page 2", exact: true })).toHaveClass(
 		/page-launcher__button--live/,
 	);
-	const launchAnimated = launchPads.getByRole("button", { name: "Launch Animated, Page 1" });
+	const launchAnimated = launchPads.getByRole("button", { name: "Launch Animated, Page 1", exact: true });
 	await launchAnimated.click();
 	await expect(launchAnimated).toHaveClass(/page-launcher__button--live/);
 	await expect(sets.getByRole("tab", { name: "Animated" })).toHaveAttribute("aria-selected", "true");
 	await expect(animatedPages.getByRole("button", { name: "Page 1", exact: true })).toHaveAttribute("aria-current", "step");
-	await expect(setPanel.locator("source")).toHaveAttribute("srcset", /adventuretime\.webp$/);
+	await expect(setPanel.locator("source").first()).toHaveAttribute("srcset", /batman2\.webp$/);
 	const padBounds = (await launchPads.locator(".live-sets__launcher").boundingBox())!;
 	const previewBounds = (await setPanel.locator(".feature-demo__set-preview").boundingBox())!;
 	expect(padBounds.x + padBounds.width).toBeLessThanOrEqual(previewBounds.x);
@@ -143,10 +142,10 @@ test("standard demos update their own controls with the application unavailable"
 	await expect(speedPreview.getByText("3D · Page 1")).toBeVisible();
 	const compactLauncher = speedFooter.getByRole("region", { name: "Page Launcher" });
 	const setLabels = compactLauncher.locator(".page-launcher__set-name");
-	await expect(setLabels).toHaveText(["Glitch", "3D", "Animated"]);
-	await expect(setLabels.first()).toHaveCSS("width", "40px");
-	await expect(compactLauncher.locator(".page-launcher__column-number")).toHaveCount(4);
-	await compactLauncher.getByRole("button", { name: "Launch Animated, Page 1" }).click();
+	await expect(setLabels).toHaveText(["Glitch", "3D", "Animated", "Flicker", "TV"]);
+	await expect(setLabels.first()).toHaveCSS("width", "64px");
+	await expect(compactLauncher.locator(".page-launcher__column-number")).toHaveCount(8);
+	await compactLauncher.getByRole("button", { name: "Launch Animated, Page 1", exact: true }).click();
 	await expect(speedPreview.getByText("Animated · Page 1")).toBeVisible();
 	const tempo = speed.getByRole("form", { name: "Beat clock" });
 	const tempoBounds = (await tempo.boundingBox())!;
@@ -182,7 +181,7 @@ test("standard demos update their own controls with the application unavailable"
 	await expect(pageAdvance.getByRole("button")).toHaveText(["Stop", "1/8", "1/4", "1/2"]);
 	await pageAdvance.getByRole("button", { name: "1/4", exact: true }).click();
 	await expect(speedPreview.getByText("Animated · Page 2")).toBeVisible();
-	await expect(compactLauncher.getByRole("button", { name: "Launch Animated, Page 2" })).toHaveClass(
+	await expect(compactLauncher.getByRole("button", { name: "Launch Animated, Page 2", exact: true })).toHaveClass(
 		/page-launcher__button--live/,
 	);
 	await pageAdvance.getByRole("button", { name: "Stop page auto-advance" }).click();
@@ -233,6 +232,57 @@ test("standard demos update their own controls with the application unavailable"
 	await expect(audio.getByRole("button", { name: "Play sample" })).toBeVisible();
 });
 
+test("Live Sets load matching clips and posters for every page", async ({ page }) => {
+	await page.goto("/features/");
+	const editor = page.locator(".feature-demo__set-editor");
+	const preview = editor.locator(".feature-demo__set-preview");
+	await editor.scrollIntoViewIfNeeded();
+	await expect(preview.locator("source")).toHaveCount(1);
+	for (const [folder, expected] of Object.entries({
+		glitch: [1, 16, 1, 48, 96, 117],
+		"3d": [1, 25, 7, 1, 9, 22, 49, 165],
+		animations: [2, 3, 25, 4],
+		flicker: [9, 4, 120, 56, 315, 192, 288],
+		tv: [25, 1, 9, 36],
+	})) {
+		await editor.locator(`#site-set-tab-${folder}`).click();
+		const pages = editor.getByRole("navigation").getByRole("button");
+		await expect(pages).toHaveCount(expected.length);
+		const counts = [];
+		for (const button of await pages.all()) {
+			await button.click();
+			await expect(button).toHaveAttribute("aria-current", "step");
+			const sources = await preview.locator("source").evaluateAll((nodes) =>
+				nodes.map((source) => source.getAttribute("srcset")),
+			);
+			expect(sources.length).toBeGreaterThan(0);
+			const count = Number(await preview.locator("[data-placement-count]").getAttribute("data-placement-count"));
+			if (sources.length === 1 && count > 1) {
+				expect(sources[0]).toMatch(/^\/_site\/media\/scenes\/.*\.webp$/);
+			} else {
+				expect(sources).toHaveLength(count);
+				expect(sources.every((src) => src?.startsWith(`/_site/media/gifs/${folder}/`))).toBe(true);
+			}
+			await expect(preview.locator("img")).toHaveCount(sources.length);
+			await preview.locator("img").evaluateAll((images: HTMLImageElement[]) =>
+				Promise.all(images.map(async (image) => {
+					await image.decode();
+					const poster = new Image();
+					poster.src = image.src;
+					await poster.decode();
+				})),
+			);
+			counts.push(count);
+			if (folder === "flicker" && sources.length > 1) {
+				const unique = new Set(sources).size;
+				expect(unique).toBeGreaterThan(1);
+				expect(unique).toBeLessThan(sources.length);
+			}
+		}
+		expect(counts).toEqual(expected);
+	}
+});
+
 test("mobile Features previews play native images and keep the launch pads interactive", async ({ browser, baseURL }) => {
 	const context = await browser.newContext({
 		baseURL,
@@ -261,35 +311,32 @@ test("mobile Features previews play native images and keep the launch pads inter
 		const launchPads = page.locator("#live-sets-launch-pads");
 		await expect(launchPads.getByRole("region", { name: "Page Launcher" })).toBeVisible();
 		const mobilePads = (await launchPads.boundingBox())!;
-		expect(mobilePreview.height).toBe(360);
+		expect(mobilePreview.height).toBeCloseTo(mobilePreview.width * 0.75, 0);
 		expect(mobilePreview.y).toBeGreaterThanOrEqual(mobilePads.y + mobilePads.height);
-		const pagePad = launchPads.getByRole("button", { name: "Launch 3D, Page 2" });
+		const pagePad = launchPads.getByRole("button", { name: "Launch 3D, Page 2", exact: true });
 		await pagePad.tap();
 		await expect(pagePad).toHaveClass(/page-launcher__button--live/);
 		await expect(live.getByRole("tab", { name: "3D", exact: true })).toHaveAttribute("aria-selected", "true");
 		const pages = live.getByRole("navigation", { name: "3D Pages" });
 		await expect(pages.getByRole("button", { name: "Page 2", exact: true })).toHaveAttribute("aria-current", "step");
-		await expect(pages.locator(":scope > *")).toHaveCount(8);
-		await expect(live.locator('[data-placement-count="2"] img')).toHaveCount(2);
-		const glitchGrid = launchPads.getByRole("button", { name: "Launch Glitch, Page 3" });
+		await expect(pages.getByRole("button")).toHaveCount(8);
+		await expect(live.locator('[data-placement-count="25"] img')).toHaveJSProperty(
+			"currentSrc",
+			mediaUrl("scenes/liquid-universe.webp"),
+		);
+		const glitchGrid = launchPads.getByRole("button", { name: "Launch Glitch, Page 2", exact: true });
 		await glitchGrid.tap();
 		await expect(glitchGrid).toHaveClass(/page-launcher__button--live/);
-		const mosaic = live.locator('[data-placement-count="16"]');
-		await expect(mosaic).toHaveCSS("grid-template-columns", /^\S+px(?: \S+px){3}$/);
-		await expect(mosaic).toHaveCSS("grid-template-rows", /^\S+px(?: \S+px){3}$/);
-		const tiles = mosaic.locator("img");
-		await expect(tiles).toHaveCount(16);
-		await expect(tiles.first()).toHaveJSProperty("naturalWidth", 356);
-		await expect(tiles.last()).toHaveJSProperty("currentSrc", mediaUrl("gifs/glitch/glitchytransition.webp"));
-		await expect(tiles.last()).toHaveAttribute("alt", "");
+		const pulse = live.locator('[data-placement-count="16"] img');
+		await expect(pulse).toHaveJSProperty("currentSrc", mediaUrl("scenes/glitch-pulse.webp"));
 		const speed = page.locator('[data-feature-demo="speed"]');
 		await speed.scrollIntoViewIfNeeded();
 		const footer = speed.getByRole("region", { name: "Playback Control demo" });
 		const speedLauncher = footer.getByRole("region", { name: "Page Launcher" });
-		await speedLauncher.getByRole("button", { name: "Launch Animated, Page 1" }).tap();
-		await expect(speed.locator(".speed-demo__image img")).toHaveJSProperty(
+		await speedLauncher.getByRole("button", { name: "Launch Animated, Page 1", exact: true }).tap();
+		await expect(speed.locator(".speed-demo__image img").first()).toHaveJSProperty(
 			"currentSrc",
-			mediaUrl("gifs/animations/adventuretime.webp"),
+			mediaUrl("gifs/animations/batman2.webp"),
 		);
 		expect(await footer.evaluate((element) => element.scrollWidth === element.clientWidth)).toBe(true);
 		await expect(speed.getByRole("form", { name: "Beat clock" })).toHaveCount(0);
@@ -326,10 +373,10 @@ test("mobile Features previews play native images and keep the launch pads inter
 		await expect(tile).toHaveAttribute("aria-pressed", "false");
 		await tile.tap();
 		await expect(tile).toHaveAttribute("aria-pressed", "true");
-		await expect(thumbnail).toHaveJSProperty("currentSrc", mediaUrl("gifs/animations/adventuretime2.gif"));
+		await expect(thumbnail).toHaveJSProperty("currentSrc", mediaUrl("gifs/animations/adventuretime2.webp"));
 		await tile.tap();
 		await expect(tile).toHaveAttribute("aria-pressed", "false");
-		await expect(thumbnail).toHaveJSProperty("currentSrc", mediaUrl("gif-posters/animations/adventuretime2.gif.webp"));
+		await expect(thumbnail).toHaveJSProperty("currentSrc", mediaUrl("gif-posters/animations/adventuretime2.webp.webp"));
 
 		const effects = page.locator('[data-feature-demo="effects"]');
 		await effects.scrollIntoViewIfNeeded();
@@ -343,7 +390,7 @@ test("mobile Features previews play native images and keep the launch pads inter
 		await frames.scrollIntoViewIfNeeded();
 		const preview = frames.locator(".feature-demo__frame-preview");
 		const previewImage = preview.locator("img");
-		const loopUrl = mediaUrl("gifs/animations/adventuretime2.gif");
+		const loopUrl = mediaUrl("gifs/animations/adventuretime2.webp");
 		await expect(previewImage).toHaveJSProperty("currentSrc", loopUrl);
 		expect(requests.filter((path) => path.includes("/frames/adventuretime2/"))).toEqual([]);
 		const inspector = frames.getByRole("region", { name: "Item Inspector" });
@@ -383,6 +430,18 @@ async function controlDemoTime(page: Page) {
 		page.evaluate((detail) => window.dispatchEvent(new CustomEvent("test-demo-time", { detail })), time);
 }
 
+async function readRenderedFrame(canvas: Locator): Promise<string | null> {
+	return canvas.evaluate((element: HTMLCanvasElement) => {
+		const sample = document.createElement("canvas");
+		sample.width = 32;
+		sample.height = 32;
+		const context = sample.getContext("2d")!;
+		context.drawImage(element, 0, 0, sample.width, sample.height);
+		const { data } = context.getImageData(0, 0, sample.width, sample.height);
+		return data.some((value, index) => index % 4 === 3 && value > 0) ? sample.toDataURL() : null;
+	});
+}
+
 test("Desktop Beat Sync changes the duration of the full Marsupilami loop", async ({ page }) => {
 	const setTime = await controlDemoTime(page);
 	const clip = page.waitForResponse((response) => response.url().endsWith("/samples/marsupilami-full.webp"));
@@ -399,21 +458,27 @@ test("Desktop Beat Sync changes the duration of the full Marsupilami loop", asyn
 			return bounds ? bounds.width / bounds.height : 0;
 		})
 		.toBeCloseTo(4 / 3, 2);
-	const sampleFrame = () =>
-		canvas.evaluate((element) => {
-			const data = (element as HTMLCanvasElement).toDataURL();
-			return [data.length, data.slice(-96)].join(":");
-		});
 	const select = (name: string) => sync.getByRole("button", { name, exact: true }).click();
 	await select("1/2");
-	await setTime(70);
-	await expect.poll(async () => (await sampleFrame())[0]).toBeGreaterThan(2_000);
-	const first = await sampleFrame();
+	await expect.poll(() => readRenderedFrame(canvas)).not.toBeNull();
+	const firstFrame = await readRenderedFrame(canvas);
 	await setTime(170);
-	await expect.poll(sampleFrame).not.toBe(first);
-	const shortLoopFrame = await sampleFrame();
+	await expect
+		.poll(async () => {
+			const frame = await readRenderedFrame(canvas);
+			return frame !== null && frame !== firstFrame;
+		})
+		.toBe(true);
+	const shortLoopFrame = await readRenderedFrame(canvas);
+	// Half a bar lasts one second at the demo's 120 BPM.
+	await setTime(1_000);
+	await expect.poll(() => readRenderedFrame(canvas)).toBe(firstFrame);
+	await setTime(1_170);
+	await expect.poll(() => readRenderedFrame(canvas)).toBe(shortLoopFrame);
+
 	await select("4");
-	await expect.poll(sampleFrame).not.toBe(shortLoopFrame);
+	await setTime(170);
+	await expect.poll(() => readRenderedFrame(canvas)).toBe(firstFrame);
 });
 
 test("Effects follows Tempo estimation and applies Flash to one looping animation", async ({ page }) => {
@@ -502,6 +567,30 @@ test("Effects follows Tempo estimation and applies Flash to one looping animatio
 	await setTime(3_525);
 	await expect(canvas).toHaveCSS("filter", "none");
 
+	const flashStep = (step: number) => timeline.getByRole("button", { name: `flash, step ${step}`, exact: true });
+	await flashStep(2).click();
+	await expect(flashStep(2)).toHaveAttribute("aria-pressed", "true");
+	await setTime(4_140);
+	await expect(canvas).toHaveCSS("filter", "contrast(0.25) brightness(1.6)");
+	await setTime(4_180);
+	await expect(canvas).toHaveCSS("filter", "none");
+	await flashStep(2).press("Space");
+	await expect(flashStep(2)).toHaveAttribute("aria-pressed", "false");
+
+	const dragFlash = async (from: number, to: number, pressed: boolean) => {
+		await flashStep(from).hover();
+		const target = (await flashStep(to).boundingBox())!;
+		await page.mouse.down();
+		await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2);
+		await expect(flashStep(4)).toHaveAttribute("aria-pressed", String(pressed));
+		await page.mouse.up();
+		for (let step = 2; step <= 6; step += 1) {
+			await expect(flashStep(step)).toHaveAttribute("aria-pressed", String(pressed));
+		}
+	};
+	await dragFlash(2, 6, true);
+	await dragFlash(6, 2, false);
+
 	const moshStep = timeline.getByRole("button", { name: "mosh, step 2", exact: true });
 	await moshStep.click();
 	await expect(moshStep).toHaveAttribute("aria-pressed", "true");
@@ -514,10 +603,9 @@ test("Effects follows Tempo estimation and applies Flash to one looping animatio
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await effects.scrollIntoViewIfNeeded();
 	await expect(preview.locator("img")).toBeVisible();
-	const stackedPreview = (await preview.boundingBox())!;
-	const stackedPanel = (await panel.boundingBox())!;
-	expect(stackedPanel.y).toBeGreaterThanOrEqual(stackedPreview.y + stackedPreview.height);
-	expect(stackedPreview.width).toBeCloseTo(stackedPanel.width);
+	await expect(canvas).toHaveCount(0);
+	await expect(panel).toHaveCount(0);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
 test("Export GIF walks through the context menu, settings, and simulated rendering", async ({ page }) => {
@@ -557,11 +645,10 @@ test("Fine tune the frames changes the rendered loop from the Item Inspector", a
 	const inspector = demo.getByRole("region", { name: "Item Inspector" });
 	const canvas = demo.locator(".feature-demo__frame-preview canvas");
 	await expect(editor).toHaveCSS("grid-template-columns", /^\S+px \S+px$/);
-	await expect(inspector.locator(".inspector-panel__summary")).toContainText("480 × 260 · GIF");
+	await expect(inspector.locator(".inspector-panel__summary")).toContainText("480 × 288 · WebP");
 	await expect(canvas).toBeVisible();
-	const canvasFrame = () => canvas.evaluate((element: HTMLCanvasElement) => element.toDataURL());
-	await expect.poll(async () => (await canvasFrame()).length).toBeGreaterThan(2_000);
-	const firstFrame = await canvasFrame();
+	await expect.poll(() => readRenderedFrame(canvas)).not.toBeNull();
+	const firstFrame = await readRenderedFrame(canvas);
 
 	const frames = inspector.getByRole("group", { name: "Included GIF frames" });
 	await expect(frames.getByRole("button")).toHaveCount(16);
@@ -571,21 +658,15 @@ test("Fine tune the frames changes the rendered loop from the Item Inspector", a
 	await expect(inspector.locator(".panel__header-value")).toHaveText("15 / 16");
 	await expect
 		.poll(async () => {
-			const frame = await canvasFrame();
-			return frame.length > 2_000 && frame !== firstFrame;
+			const frame = await readRenderedFrame(canvas);
+			return frame !== null && frame !== firstFrame;
 		})
 		.toBe(true);
-	const firstIncludedFrame = await canvasFrame();
 
 	await first.press("Space");
 	await expect(first).toHaveAttribute("aria-pressed", "true");
 	await expect(inspector.locator(".panel__header-value")).toHaveText("16 / 16");
-	await expect
-		.poll(async () => {
-			const frame = await canvasFrame();
-			return frame.length > 2_000 && frame !== firstIncludedFrame;
-		})
-		.toBe(true);
+	await expect.poll(() => readRenderedFrame(canvas)).toBe(firstFrame);
 });
 
 test("Custom Layouts shows thirteen editable placements with no controls below the grid", async ({ page }) => {

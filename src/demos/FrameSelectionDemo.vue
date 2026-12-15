@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, onUnmounted, shallowRef, useTemplateRef } from "vue";
 
-import { collectionMedia } from "../fixtures/collections";
+import { animations } from "../fixtures/collections";
 import { FrameSelectionPanel, type FrameRange } from "../studio-ui/frame-selection";
 import DemoImage from "./DemoImage.vue";
 import { useDemoPlayback } from "./useDemoPlayback";
 
 const ViewerPreview = defineAsyncComponent(() => import("./ViewerPreview.vue"));
-const sample = collectionMedia("animations", "adventuretime2.gif");
+const sample = animations.media.jake;
 const media = [sample];
 const frameCount = 16;
 const clock = { bpm: 120, originAt: Date.now() };
@@ -119,7 +119,7 @@ onUnmounted(() => {
 				</div>
 				<div class="feature-demo__inspector-details">
 					<h3>Adventure Time</h3>
-					<p>{{ sample.width }} × {{ sample.height }} · GIF</p>
+					<p>{{ sample.width }} × {{ sample.height }} · WebP</p>
 				</div>
 			</div>
 			<FrameSelectionPanel

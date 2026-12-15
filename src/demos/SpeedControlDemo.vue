@@ -98,6 +98,7 @@ const {
 						<ViewerPreview
 							aspect-ratio="4:3"
 							:media="page.items"
+							:timing="page.timing"
 							:layout="layout"
 							:clock="clock"
 							:media-playback="mediaPlayback"

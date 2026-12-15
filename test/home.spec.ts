@@ -29,21 +29,27 @@ test("Home offers a playable Studio preview with the controls below it", async (
 	const previewBox = (await preview.boundingBox())!;
 	const tempoBox = (await tempo.boundingBox())!;
 	const deckBox = (await deck.boundingBox())!;
+	const playbackBox = (await playback.boundingBox())!;
+	const launcherBox = (await deck.locator(".home-studio__launcher").boundingBox())!;
+	const timelineBox = (await timeline.boundingBox())!;
 	expect(tempoBox.y).toBeGreaterThanOrEqual(previewBox.y + previewBox.height);
 	expect(deckBox.y).toBeGreaterThanOrEqual(tempoBox.y + tempoBox.height);
-	expect((await playback.boundingBox())!.x).toBeLessThan((await launcher.boundingBox())!.x);
-	expect((await launcher.boundingBox())!.x).toBeLessThan((await timeline.boundingBox())!.x);
+	expect(playbackBox.y).toBeCloseTo(launcherBox.y);
+	expect(launcherBox.x).toBeGreaterThanOrEqual(playbackBox.x + playbackBox.width);
+	expect(timelineBox.y).toBeGreaterThanOrEqual(
+		Math.max(playbackBox.y + playbackBox.height, launcherBox.y + launcherBox.height),
+	);
 	await expect(tempo.getByRole("button")).toHaveText(["Set", "Tap"]);
 
 	const stop = playback.getByRole("button", { name: "Stop playback" });
 	await stop.click();
 	await expect(stop).toHaveAttribute("aria-pressed", "true");
 	await playback.getByRole("button", { name: "Normal" }).click();
-	const glitchPage = launcher.getByRole("button", { name: "Launch Glitch, Page 1" });
+	const glitchPage = launcher.getByRole("button", { name: "Launch Glitch, Page 1", exact: true });
 	await glitchPage.click();
 	await expect(glitchPage).toHaveClass(/page-launcher__button--live/);
 	await playback.getByRole("button", { name: "1/2", exact: true }).click();
-	await expect(launcher.getByRole("button", { name: "Launch Glitch, Page 2" })).toHaveClass(
+	await expect(launcher.getByRole("button", { name: "Launch Glitch, Page 2", exact: true })).toHaveClass(
 		/page-launcher__button--live/,
 	);
 	await playback.getByRole("button", { name: "Stop page auto-advance" }).click();
@@ -52,7 +58,8 @@ test("Home offers a playable Studio preview with the controls below it", async (
 	await tempo.getByRole("button", { name: "Set", exact: true }).click();
 	await expect(tempo.getByRole("img", { name: "Beat and bar indicator at 90 BPM" })).toBeVisible();
 	await deck.getByRole("group", { name: "Effect presets" }).getByRole("button", { name: "2", exact: true }).click();
-	await page.evaluate(() => window.dispatchEvent(new CustomEvent("test-demo-time", { detail: 700 })));
+	// Sample 13 ms into the beat so the 30 ms flash is still active.
+	await page.evaluate(() => window.dispatchEvent(new CustomEvent("test-demo-time", { detail: 680 })));
 	await expect(canvas).toHaveCSS("filter", "contrast(0.25) brightness(1.6)");
 });
 
@@ -65,6 +72,7 @@ test("Home reflows the demo on phones and links to the About page", async ({ pag
 	const playback = studio.getByRole("region", { name: "Playback and page advance controls" });
 	const launcher = studio.getByRole("region", { name: "Page Launcher" });
 	await expect(launcher).toBeVisible();
+	await expect(launcher.getByRole("button")).toHaveCount(29);
 	const image = preview.locator("img");
 	const mediaUrl = (path: string) => new URL(`/_site/media/${path}`, page.url()).href;
 	await expect(image).toHaveJSProperty("currentSrc", mediaUrl("gif-posters/glitch/glitchytransition.webp.webp"));
@@ -73,11 +81,16 @@ test("Home reflows the demo on phones and links to the About page", async ({ pag
 	await expect(studio.getByRole("group", { name: "Effect presets" })).toHaveCount(0);
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await expect(image).toHaveJSProperty("currentSrc", mediaUrl("gifs/glitch/glitchytransition.webp"));
-	await launcher.getByRole("button", { name: "Launch Animated, Page 2" }).click();
+	await launcher.getByRole("button", { name: "Launch Animated, Page 1", exact: true }).click();
 	await expect(preview.locator("img").first()).toHaveJSProperty(
 		"currentSrc",
-		mediaUrl("gifs/animations/turtle1.webp"),
+		mediaUrl("gifs/animations/batman2.webp"),
 	);
+	await launcher.getByRole("button", { name: "Launch Flicker, Page 7", exact: true }).click();
+	await expect(preview.locator('[data-placement-count="288"] img')).toHaveCount(1);
+	await expect(image).toHaveJSProperty("currentSrc", mediaUrl("scenes/oscilloscope.webp"));
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await expect(image).toHaveJSProperty("currentSrc", mediaUrl("scenes/oscilloscope-poster.webp"));
 	await expect(preview.locator("canvas")).toHaveCount(0);
 	expect((await preview.boundingBox())!.height).toBeLessThan(480);
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);

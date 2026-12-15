@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 
-import { collectionMedia } from "../fixtures/collections";
+import { threeD } from "../fixtures/collections";
 import {
 	AnimationExportProgress,
 	ExportSettingsPanel,
@@ -18,7 +18,7 @@ import DemoImage from "./DemoImage.vue";
 
 type ExportScope = "Page" | "Set";
 
-const sample = collectionMedia("3d", "3dfluid.webp");
+const sample = threeD.media.fluid;
 const scope = shallowRef<ExportScope>();
 const format = shallowRef<AnimationExportFormat>("gif");
 const size = shallowRef<AnimationExportSize>(360);

@@ -1,25 +1,21 @@
 # Website versioning
 
-The public website has its own version, independent of RifGif Studio and the browser extension. The current website version is **0.10.0**, recorded in `package.json` and `package-lock.json`. The package is private and is not published to npm; its version tracks website releases.
+The current website version is **0.10.1**. <!-- x-release-please-version -->
+
+The public website has its own version, independent of RifGif Studio and the browser extension. The package is private and its version tracks website releases.
 
 ## Version increments
 
-While the website is below `1.0.0`:
+Use Conventional Commit titles for changes merged to `main`.
 
-- Increase the minor number for a new page, a substantial content update, or a new or significantly changed interactive demo.
-- Increase the patch number for fixes and small visual, accessibility, or content corrections.
-- Keep the major number at `0` until the first stable `1.0.0` website release.
+| Commit | Version increment |
+| --- | --- |
+| `fix:` | Patch for fixes and small visual, accessibility, or content corrections |
+| `feat:` | Minor for new pages, substantial content updates, or new or significantly changed demos |
+| `feat!:`, `fix!:`, or a `BREAKING CHANGE:` footer | Minor below 1.0.0, major after 1.0.0 |
 
-After `1.0.0`, use semantic versioning: major for changes that break established routes or deployment expectations, minor for backward-compatible website features, and patch for fixes.
+## Release workflow
 
-## Updating the version
+Release Please opens or updates a release PR from commits on `main`. The PR updates `package.json`, `package-lock.json`, the release manifest, both version references in the docs, and `CHANGELOG.md`. Merging it creates a GitHub release and a `website-vX.Y.Z` tag. Website deployment is managed separately.
 
-Use npm so the package metadata and lockfile stay in sync:
-
-```sh
-npm version 0.10.1 --no-git-tag-version
-```
-
-Replace the example version with the next version chosen for the release. Include both `package.json` and `package-lock.json` in the release commit. Website release tags should use the `website-vX.Y.Z` format to distinguish them from tags in the Studio repository.
-
-The version describes the public website only. Changes to the Studio or extension must be versioned in their own repositories.
+Use GitHub's **Allow GitHub Actions to create and approve pull requests** setting if the workflow uses the built-in token. To have release PRs trigger CI automatically, set the `RELEASE_PLEASE_TOKEN` Actions secret to a repository token with write access to contents, issues, and pull requests.

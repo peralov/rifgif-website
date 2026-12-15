@@ -19,13 +19,6 @@ const activePage = computed(() => {
 	return pages.find(({ number }) => number === selectedPages.value[id]) ?? pages[0];
 });
 const target = computed(() => ({ projectSetId: activeSet.value.id, pageId: activePage.value.id }));
-const pageSlots = computed(() => {
-	const pageNumbers = new Set(activeSet.value.pages.map(({ number }) => number));
-	return Array.from({ length: 8 }, (_, index) => ({
-		number: index + 1,
-		populated: pageNumbers.has(index + 1),
-	}));
-});
 
 function selectPage(number: number): void {
 	selectedPages.value = { ...selectedPages.value, [activeSet.value.id]: number };
@@ -114,23 +107,17 @@ async function handleTabKey(event: KeyboardEvent): Promise<void> {
 					class="feature-demo__set-pages"
 					:aria-label="`${set.label} Pages`"
 				>
-					<template v-for="slot in pageSlots" :key="slot.number">
-						<button
-							v-if="slot.populated"
-							class="feature-demo__set-page"
-							type="button"
-							:aria-label="`Page ${slot.number}`"
-							:aria-current="activePage.number === slot.number ? 'step' : undefined"
-							@click="selectPage(slot.number)"
-						>
-							{{ slot.number }}
-						</button>
-						<span
-							v-else
-							class="feature-demo__set-page-empty"
-							aria-hidden="true"
-						></span>
-					</template>
+					<button
+						v-for="page in set.pages"
+						:key="page.id"
+						class="feature-demo__set-page"
+						type="button"
+						:aria-label="`Page ${page.number}`"
+						:aria-current="activePage.number === page.number ? 'step' : undefined"
+						@click="selectPage(page.number)"
+					>
+						{{ page.number }}
+					</button>
 				</nav>
 			</template>
 		</div>

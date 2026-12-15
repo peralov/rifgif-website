@@ -106,20 +106,10 @@
 
 @container (min-width: 30rem) {
 	.home-studio__deck:has(> .playback-panel) {
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-columns: 15rem minmax(0, 1fr);
 	}
 
 	.home-studio__deck > .feature-demo__effects {
 		grid-column: 1 / -1;
-	}
-}
-
-@container (min-width: 55rem) {
-	.home-studio__deck:has(> .playback-panel) {
-		grid-template-columns: 15rem 10.75rem minmax(0, 1fr);
-	}
-
-	.home-studio__deck > .feature-demo__effects {
-		grid-column: auto;
 	}
 }

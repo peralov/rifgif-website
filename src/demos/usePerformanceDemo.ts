@@ -1,6 +1,5 @@
 import { computed, provide, shallowRef, watch, type Ref } from "vue";
 
-import { livePageLayouts } from "../fixtures/layouts";
 import { createDemoLauncherRows, type DemoSet } from "../fixtures/page-advance";
 import { DEFAULT_DEMO_LOOP_BEATS } from "../fixtures/playback";
 import {
@@ -21,7 +20,7 @@ export function usePerformanceDemo(sets: readonly DemoSet[], initialSet: DemoSet
 	const set = computed(() => active.value.set);
 	const page = computed(() => active.value.page);
 	const target = computed(() => ({ projectSetId: set.value.id, pageId: page.value.id }));
-	const layout = computed(() => page.value.layout ?? livePageLayouts[page.value.items.length - 1]);
+	const layout = computed(() => page.value.layout);
 	const clock = shallowRef<BeatClock>({ bpm: 120, originAt: Date.now() });
 	const mediaPlayback = shallowRef(createMediaPlaybackClock(clock.value.originAt, clock.value));
 	const playing = computed(() => mediaPlayback.value.playing);

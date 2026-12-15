@@ -9,11 +9,13 @@ import {
 	paintViewerEffectSteps,
 	setViewerEffectCues,
 	useEffectHold,
+	useEffectTimelinePaint,
 	VIEWER_EFFECT_PRESET_IDS,
 	VIEWER_EFFECT_STEP_COUNT,
 	VIEWER_EFFECTS,
 	type BeatClock,
 	type ProjectViewerEffectPatterns,
+	type ViewerEffectPatternEdit,
 	type ViewerEffectPresetId,
 	type ViewerEffectsPlayback,
 	type ViewerEffectType,
@@ -35,7 +37,7 @@ type LiveTrigger = {
 };
 
 const live = shallowRef<Partial<Record<ViewerEffectType, LiveTrigger>>>({});
-// Keep Flash at no more than one pulse per beat, including live triggers.
+// Live Flash repeats on whole beats.
 const stepsPerBeat = 4;
 const flashBeatSteps = [0, 4, 8, 12];
 
@@ -116,12 +118,29 @@ const { held, startPointer, movePointer, finishPointer, startButtonKey, stopButt
 		shortcuts: false,
 	});
 
-function toggleStep(effect: ViewerEffectType, step: number): void {
-	const enabled = !patterns.value[effect]?.steps.includes(step);
+const { previewSteps, start, move, finish, cancel, toggle } = useEffectTimelinePaint({
+	container: () => timeline.value,
+	presetId: () => preset.value,
+	disabled: () => false,
+	patterns: () => patterns.value,
+	edit: applyPatternEdit,
+});
+
+function applyPatternEdit(edit: ViewerEffectPatternEdit): void {
 	edits.value = {
 		...edits.value,
-		[preset.value]: paintViewerEffectSteps(patterns.value, { type: "paintSteps", effect, steps: [step], enabled }),
+		[preset.value]: paintViewerEffectSteps(patterns.value, edit),
 	};
+}
+
+function moveTimelinePointer(event: PointerEvent): void {
+	move(event);
+	movePointer(event);
+}
+
+function loseTimelinePointer(event: PointerEvent): void {
+	cancel(event);
+	finishPointer(event);
 }
 
 function activateFromAssistiveTechnology(event: MouseEvent, effect: ViewerEffectType): void {
@@ -175,8 +194,10 @@ watch(
 			class="feature-demo__timeline"
 			role="group"
 			aria-label="Effect keyframes"
-			@pointermove="movePointer"
-			@lostpointercapture="finishPointer"
+			@pointermove="moveTimelinePointer"
+			@pointerup="finish"
+			@pointercancel="cancel"
+			@lostpointercapture="loseTimelinePointer"
 		>
 			<div
 				class="feature-demo__timeline-row feature-demo__timeline-markers"
@@ -221,12 +242,13 @@ watch(
 					class="feature-demo__timeline-step"
 					type="button"
 					:aria-label="`${row.label}, step ${step}`"
-					:aria-pressed="patterns[row.type]?.steps.includes(step - 1) ?? false"
-					:disabled="row.type === 'flashEffect' && (step - 1) % stepsPerBeat !== 0"
+					:aria-pressed="previewSteps.get(row.type)?.has(step - 1) ?? false"
+					:data-effect-step="step"
 					:class="{
-						'feature-demo__timeline-step--saved': patterns[row.type]?.steps.includes(step - 1),
+						'feature-demo__timeline-step--saved': previewSteps.get(row.type)?.has(step - 1),
 					}"
-					@click="toggleStep(row.type, step - 1)"
+					@pointerdown="start($event, row.type, step - 1)"
+					@click="toggle($event, row.type, step - 1)"
 				></button>
 			</div>
 			<div
